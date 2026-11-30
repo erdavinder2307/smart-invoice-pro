@@ -41,6 +41,7 @@ import { useAuth } from "../../context/AuthContext";
 import analyticsService from "../../services/analyticsService";
 
 // ── Dev-only autofill config (only active in NODE_ENV=development) ───────────
+// Passwords come only from the local, git-ignored .env; a role without one is not shown.
 const IS_DEV = process.env.NODE_ENV === 'development';
 
 const DEV_USERS = IS_DEV
@@ -50,7 +51,7 @@ const DEV_USERS = IS_DEV
         color: '#dc2626',
         bg: 'rgba(220,38,38,0.12)',
         email: process.env.REACT_APP_DEV_ADMIN_EMAIL || 'dev.admin@solidevbooks.local',
-        password: process.env.REACT_APP_DEV_ADMIN_PASSWORD || 'DevTest@1234',
+        password: process.env.REACT_APP_DEV_ADMIN_PASSWORD || '',
         description: 'Full access to all modules',
       },
       {
@@ -58,7 +59,7 @@ const DEV_USERS = IS_DEV
         color: '#7c3aed',
         bg: 'rgba(124,58,237,0.12)',
         email: process.env.REACT_APP_DEV_MANAGER_EMAIL || 'dev.manager@solidevbooks.local',
-        password: process.env.REACT_APP_DEV_MANAGER_PASSWORD || 'DevTest@1234',
+        password: process.env.REACT_APP_DEV_MANAGER_PASSWORD || '',
         description: 'All modules except settings',
       },
       {
@@ -66,7 +67,7 @@ const DEV_USERS = IS_DEV
         color: '#059669',
         bg: 'rgba(5,150,105,0.12)',
         email: process.env.REACT_APP_DEV_SALES_EMAIL || 'dev.sales@solidevbooks.local',
-        password: process.env.REACT_APP_DEV_SALES_PASSWORD || 'DevTest@1234',
+        password: process.env.REACT_APP_DEV_SALES_PASSWORD || '',
         description: 'Invoices, quotes, customers',
       },
       {
@@ -74,7 +75,7 @@ const DEV_USERS = IS_DEV
         color: '#0284c7',
         bg: 'rgba(2,132,199,0.12)',
         email: process.env.REACT_APP_DEV_ACCOUNTANT_EMAIL || 'dev.accountant@solidevbooks.local',
-        password: process.env.REACT_APP_DEV_ACCOUNTANT_PASSWORD || 'DevTest@1234',
+        password: process.env.REACT_APP_DEV_ACCOUNTANT_PASSWORD || '',
         description: 'Bills, expenses, reports',
       },
       {
@@ -82,10 +83,10 @@ const DEV_USERS = IS_DEV
         color: '#d97706',
         bg: 'rgba(217,119,6,0.12)',
         email: process.env.REACT_APP_DEV_PURCHASER_EMAIL || 'dev.purchaser@solidevbooks.local',
-        password: process.env.REACT_APP_DEV_PURCHASER_PASSWORD || 'DevTest@1234',
+        password: process.env.REACT_APP_DEV_PURCHASER_PASSWORD || '',
         description: 'Vendors, purchase orders, bills',
       },
-    ]
+    ].filter((user) => user.password)
   : [];
 
 
@@ -555,7 +556,7 @@ const LoginPage = () => {
                       )}
 
                       {/* ── Dev RBAC Autofill Panel (development only) ── */}
-                      {IS_DEV && !isSignup && (
+                      {IS_DEV && !isSignup && DEV_USERS.length > 0 && (
                         <Box
                           sx={{
                             mb: 3,

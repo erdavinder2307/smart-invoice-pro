@@ -84,6 +84,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Signup from './pages/Signup';
 import PageTracker from './components/PageTracker';
+import CookieConsent from './components/CookieConsent';
 import MyProfile from './pages/MyProfile';
 import SecurityPage from './pages/SecurityPage';
 import Preferences from './pages/Preferences';
@@ -97,6 +98,7 @@ const AppRoutes = () => {
   return (
     <Router>
       <PageTracker />
+      <CookieConsent />
       <RouteSeoManager />
       <Routes>
         <Route path="/" element={<RootPage />} />

@@ -112,7 +112,7 @@ const Footer = () => {
                 { label: 'Interactive Workspace', href: 'https://demo.solidevbooks.com', external: true },
                 { label: 'Dashboard', href: '/login' },
                 { label: 'Customer Portal', href: '/customer/login' },
-                { label: 'Documentation', href: 'https://docs.solidevbooks.com', external: true },
+                // Documentation (docs.solidevbooks.com) is left out until the docs site exists.
                 { label: 'Contact Support', href: '/contact' },
               ].map(({ label, href, external }) => (
                 <Link 

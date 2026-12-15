@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link as RouterLink } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -15,7 +15,8 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  CircularProgress
+  CircularProgress,
+  Chip
 } from '@mui/material';
 import {
   Person,
@@ -34,8 +35,20 @@ import SeoHead from '../seo/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import analyticsService from '../services/analyticsService';
 
+// Trial plans the pricing page can pass as /signup?plan=<key>. Anything else is ignored.
+export const TRIAL_PLANS = { starter: 'Starter', growth: 'Growth' };
+
+export const getTrialPlan = (value) => {
+  const key = (value || '').trim().toLowerCase();
+  return Object.prototype.hasOwnProperty.call(TRIAL_PLANS, key) ? key : null;
+};
+
 const SignupPage = () => {
   const { register } = useAuth();
+  const [searchParams] = useSearchParams();
+  // Shown on the form and sent with the GA4 sign-up events only:
+  // the /auth/register API has no plan field.
+  const trialPlan = getTrialPlan(searchParams.get('plan'));
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -88,7 +101,7 @@ const SignupPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    analyticsService.trackSignUpStarted();
+    analyticsService.trackSignUpStarted('email', trialPlan);
     setError('');
 
     // Validation
@@ -125,8 +138,8 @@ const SignupPage = () => {
         username: formData.username,
         password: formData.password
       });
-      // Track signup event
-      analyticsService.trackSignup(formData.username);
+      // Track signup event (no name or email; plan only if one was chosen)
+      analyticsService.trackSignUpCompleted('email', trialPlan);
       setSuccess(true);
       setTimeout(() => {
         navigate('/login');
@@ -356,6 +369,14 @@ const SignupPage = () => {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                       Start managing your invoices and financial operations today
                     </Typography>
+                    {trialPlan && (
+                      <Chip
+                        color="primary"
+                        variant="outlined"
+                        label={`Free trial: ${TRIAL_PLANS[trialPlan]}`}
+                        sx={{ fontWeight: 600 }}
+                      />
+                    )}
                   </Box>
                 </motion.div>
 

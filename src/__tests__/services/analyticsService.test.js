@@ -161,6 +161,22 @@ describe('analyticsService', () => {
     });
   });
 
+  it('adds the trial plan to the sign-up events only when one was chosen', async () => {
+    const { service, mockLogEvent } = loadAnalyticsService();
+
+    service.trackSignUpStarted('email', 'growth');
+    service.trackSignUpCompleted('email', 'growth');
+    service.trackSignUpStarted('email', null);
+    service.trackSignUpCompleted();
+    await flush();
+
+    const params = mockLogEvent.mock.calls.map(([, , p]) => p);
+    expect(params[0]).toEqual(expect.objectContaining({ method: 'email', plan: 'growth' }));
+    expect(params[1]).toEqual(expect.objectContaining({ method: 'email', plan: 'growth' }));
+    expect(params[2]).not.toHaveProperty('plan');
+    expect(params[3]).not.toHaveProperty('plan');
+  });
+
   it('does not send email addresses with login, logout or invoice_sent', async () => {
     const { service, mockLogEvent } = loadAnalyticsService();
 

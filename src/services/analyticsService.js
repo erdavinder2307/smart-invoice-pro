@@ -41,20 +41,24 @@ const analyticsService = {
 
   /**
    * Sign-up form submitted (funnel start). No name or email is sent.
+   * plan: the trial plan picked on the pricing page ('starter' | 'growth'), if any.
    */
-  trackSignUpStarted: (method = 'email') => {
+  trackSignUpStarted: (method = 'email', plan = null) => {
     send('sign_up_started', {
       method,
+      ...(plan ? { plan } : {}),
       timestamp: new Date().toISOString(),
     });
   },
 
   /**
    * Account created successfully. No name or email is sent.
+   * plan: the trial plan picked on the pricing page ('starter' | 'growth'), if any.
    */
-  trackSignUpCompleted: (method = 'email') => {
+  trackSignUpCompleted: (method = 'email', plan = null) => {
     send('sign_up_completed', {
       method,
+      ...(plan ? { plan } : {}),
       timestamp: new Date().toISOString(),
     });
   },

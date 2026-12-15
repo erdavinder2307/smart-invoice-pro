@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import analyticsService from '../services/analyticsService';
+import { getConsent, onConsentChange } from '../services/analyticsConsent';
 
 /**
  * Hook to track page views on route changes
@@ -15,6 +16,11 @@ import analyticsService from '../services/analyticsService';
  */
 export const usePageTracking = () => {
   const location = useLocation();
+  // Re-run when the visitor answers the cookie notice, so accepting analytics
+  // records a page_view for the page they are on.
+  const [consent, setConsentState] = useState(getConsent);
+
+  useEffect(() => onConsentChange(setConsentState), []);
 
   useEffect(() => {
     // Map route paths to human-readable page titles
@@ -85,7 +91,7 @@ export const usePageTracking = () => {
     if (isDemo) {
       analyticsService.trackInteractiveWorkspaceVisit(pageTitle, location.pathname);
     }
-  }, [location]);
+  }, [location, consent]);
 };
 
 export default usePageTracking;

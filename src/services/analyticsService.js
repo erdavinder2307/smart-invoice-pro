@@ -1,4 +1,23 @@
-import { logEvent, analytics } from '../config/firebase';
+import { logEvent, getAnalyticsInstance } from '../config/firebase';
+import { hasAnalyticsConsent } from './analyticsConsent';
+
+/**
+ * Send one event. A no-op until the visitor accepts analytics in the cookie
+ * notice; the Analytics instance is created lazily on the first event after consent.
+ */
+const send = (eventName, params) => {
+  if (!hasAnalyticsConsent()) return Promise.resolve();
+  return Promise.resolve(getAnalyticsInstance())
+    .then((instance) => {
+      if (!instance) return;
+      try {
+        logEvent(instance, eventName, params);
+      } catch (error) {
+        console.error(`Analytics error (${eventName}):`, error);
+      }
+    })
+    .catch((error) => console.error(`Analytics error (${eventName}):`, error));
+};
 
 /**
  * Analytics Service
@@ -13,319 +32,242 @@ const analyticsService = {
    * @param {string} pageTitle - Human-readable page title
    */
   trackPageView: (pageName, pageTitle) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'page_view', {
-        page_path: pageName,
-        page_title: pageTitle,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (page_view):', error);
-    }
+    send('page_view', {
+      page_path: pageName,
+      page_title: pageTitle,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
-   * Track user signup
+   * Sign-up form submitted (funnel start). No name or email is sent.
    */
-  trackSignup: (username) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'sign_up', {
-        method: 'email',
-        username,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (sign_up):', error);
-    }
+  trackSignUpStarted: (method = 'email') => {
+    send('sign_up_started', {
+      method,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
-   * Track user login
+   * Account created successfully. No name or email is sent.
+   */
+  trackSignUpCompleted: (method = 'email') => {
+    send('sign_up_completed', {
+      method,
+      timestamp: new Date().toISOString(),
+    });
+  },
+
+  /**
+   * Legacy name kept for existing call sites: logs 'sign_up_completed'.
+   * The username argument is accepted but deliberately not sent.
+   */
+  trackSignup: () => analyticsService.trackSignUpCompleted('email'),
+
+  /**
+   * Demo (Interactive Workspace) opened: a sample role was chosen. No PII.
+   */
+  trackDemoOpened: (role) => {
+    send('demo_opened', {
+      role: role || 'unknown',
+      timestamp: new Date().toISOString(),
+    });
+  },
+
+  /**
+   * Track user login. The username argument is accepted but not sent
+   * (usernames are email addresses; the Privacy page promises none are sent).
    */
   trackLogin: (username, method = 'email') => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'login', {
-        method,
-        username,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (login):', error);
-    }
+    send('login', {
+      method,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
-   * Track user logout
+   * Track user logout. The username argument is accepted but not sent.
    */
-  trackLogout: (username) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'logout', {
-        username,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (logout):', error);
-    }
+  trackLogout: () => {
+    send('logout', {
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track invoice creation
    */
   trackInvoiceCreated: (invoiceId, amount, currency = 'USD') => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'invoice_created', {
-        invoice_id: invoiceId,
-        amount: parseFloat(amount),
-        currency,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (invoice_created):', error);
-    }
+    send('invoice_created', {
+      invoice_id: invoiceId,
+      amount: parseFloat(amount),
+      currency,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track invoice update
    */
   trackInvoiceUpdated: (invoiceId, status) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'invoice_updated', {
-        invoice_id: invoiceId,
-        status,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (invoice_updated):', error);
-    }
+    send('invoice_updated', {
+      invoice_id: invoiceId,
+      status,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
-   * Track invoice sent to customer
+   * Track invoice sent to customer. The recipient's email is not sent.
    */
-  trackInvoiceSent: (invoiceId, recipientEmail) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'invoice_sent', {
-        invoice_id: invoiceId,
-        recipient_email: recipientEmail,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (invoice_sent):', error);
-    }
+  trackInvoiceSent: (invoiceId) => {
+    send('invoice_sent', {
+      invoice_id: invoiceId,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track payment recorded
    */
   trackPaymentRecorded: (invoiceId, amount, paymentMethod = 'bank_transfer') => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'payment_recorded', {
-        invoice_id: invoiceId,
-        amount: parseFloat(amount),
-        payment_method: paymentMethod,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (payment_recorded):', error);
-    }
+    send('payment_recorded', {
+      invoice_id: invoiceId,
+      amount: parseFloat(amount),
+      payment_method: paymentMethod,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track customer created
    */
   trackCustomerCreated: (customerId) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'customer_created', {
-        customer_id: customerId,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (customer_created):', error);
-    }
+    send('customer_created', {
+      customer_id: customerId,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track product created
    */
   trackProductCreated: (productId, price) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'product_created', {
-        product_id: productId,
-        price: parseFloat(price),
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (product_created):', error);
-    }
+    send('product_created', {
+      product_id: productId,
+      price: parseFloat(price),
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track quote generated
    */
   trackQuoteGenerated: (quoteId, amount) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'quote_generated', {
-        quote_id: quoteId,
-        amount: parseFloat(amount),
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (quote_generated):', error);
-    }
+    send('quote_generated', {
+      quote_id: quoteId,
+      amount: parseFloat(amount),
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track report generated
    */
   trackReportGenerated: (reportType) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'report_generated', {
-        report_type: reportType, // e.g., 'profit_loss', 'balance_sheet', 'aging'
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (report_generated):', error);
-    }
+    send('report_generated', {
+      report_type: reportType, // e.g., 'profit_loss', 'balance_sheet', 'aging'
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track export action
    */
   trackExport: (fileType, resourceType) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'export', {
-        file_type: fileType, // e.g., 'pdf', 'xlsx', 'csv'
-        resource_type: resourceType, // e.g., 'invoice', 'payment', 'report'
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (export):', error);
-    }
+    send('export', {
+      file_type: fileType, // e.g., 'pdf', 'xlsx', 'csv'
+      resource_type: resourceType, // e.g., 'invoice', 'payment', 'report'
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track feature usage
    */
   trackFeatureUsed: (featureName, metadata = {}) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'feature_used', {
-        feature_name: featureName,
-        ...metadata,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (feature_used):', error);
-    }
+    send('feature_used', {
+      feature_name: featureName,
+      ...metadata,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track error/exception
    */
   trackError: (errorName, errorMessage, severity = 'error') => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'exception', {
-        description: `${errorName}: ${errorMessage}`,
-        severity,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (exception):', error);
-    }
+    send('exception', {
+      description: `${errorName}: ${errorMessage}`,
+      severity,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track API error
    */
   trackApiError: (endpoint, statusCode, errorMessage) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'api_error', {
-        endpoint,
-        status_code: statusCode,
-        error_message: errorMessage,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (api_error):', error);
-    }
+    send('api_error', {
+      endpoint,
+      status_code: statusCode,
+      error_message: errorMessage,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track settings changed
    */
   trackSettingsChanged: (settingName, newValue) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'settings_changed', {
-        setting_name: settingName,
-        // Don't log sensitive values, just the fact it changed
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (settings_changed):', error);
-    }
+    send('settings_changed', {
+      setting_name: settingName,
+      // Don't log sensitive values, just the fact it changed
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Interactive Workspace — role selected (no PII)
    */
   trackInteractiveWorkspaceStart: (role, method = 'demo_login') => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'interactive_workspace_start', {
-        role: role || 'unknown',
-        method,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (interactive_workspace_start):', error);
-    }
+    send('interactive_workspace_start', {
+      role: role || 'unknown',
+      method,
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Interactive Workspace — module/page visit for lead qualification
    */
   trackInteractiveWorkspaceVisit: (module, path) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, 'interactive_workspace_visit', {
-        module: module || 'unknown',
-        page_path: path || '',
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error('Analytics error (interactive_workspace_visit):', error);
-    }
+    send('interactive_workspace_visit', {
+      module: module || 'unknown',
+      page_path: path || '',
+      timestamp: new Date().toISOString(),
+    });
   },
 
   /**
    * Track custom event
    */
   trackEvent: (eventName, eventData = {}) => {
-    if (!analytics) return;
-    try {
-      logEvent(analytics, eventName, {
-        ...eventData,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error(`Analytics error (${eventName}):`, error);
-    }
+    send(eventName, {
+      ...eventData,
+      timestamp: new Date().toISOString(),
+    });
   },
 };
 

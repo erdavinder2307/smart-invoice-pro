@@ -1,10 +1,12 @@
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 const loadAnalyticsService = ({ analyticsValue = { app: 'mock-analytics' }, logEventImpl } = {}) => {
   const mockLogEvent = jest.fn(logEventImpl);
   let service;
 
   jest.isolateModules(() => {
     jest.doMock('../../config/firebase', () => ({
-      analytics: analyticsValue,
+      getAnalyticsInstance: jest.fn(() => Promise.resolve(analyticsValue)),
       logEvent: mockLogEvent,
     }));
 
@@ -18,9 +20,12 @@ describe('analyticsService', () => {
   beforeEach(() => {
     jest.resetModules();
     jest.clearAllMocks();
+    localStorage.setItem('sb_analytics_consent', 'granted');
   });
 
-  it('tracks all supported events with expected payload shapes', () => {
+  afterEach(() => localStorage.clear());
+
+  it('tracks all supported events with expected payload shapes', async () => {
     const { service, mockLogEvent } = loadAnalyticsService();
 
     service.trackPageView('/dashboard', 'Dashboard');
@@ -41,6 +46,7 @@ describe('analyticsService', () => {
     service.trackApiError('/api/products', 400, 'bad request');
     service.trackSettingsChanged('theme', 'dark');
     service.trackEvent('custom_event', { source: 'test' });
+    await flush();
 
     expect(mockLogEvent).toHaveBeenCalledTimes(18);
 
@@ -112,21 +118,71 @@ describe('analyticsService', () => {
     );
   });
 
-  it('does nothing when analytics is unavailable', () => {
+  it('does nothing when analytics is unavailable', async () => {
     const { service, mockLogEvent } = loadAnalyticsService({ analyticsValue: null });
 
     service.trackLogin('alice');
     service.trackEvent('custom_event', { source: 'test' });
+    await flush();
 
     expect(mockLogEvent).not.toHaveBeenCalled();
   });
 
-  it('swallows logging failures and writes to console.error', () => {
+  it('is a no-op without cookie consent', async () => {
+    localStorage.removeItem('sb_analytics_consent');
+    const { service, mockLogEvent } = loadAnalyticsService();
+
+    service.trackPageView('/', 'Home');
+    service.trackSignUpStarted();
+    service.trackDemoOpened('Sales');
+    localStorage.setItem('sb_analytics_consent', 'denied');
+    service.trackSignUpCompleted();
+    await flush();
+
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it('logs the sign-up and demo events without name or email', async () => {
+    const { service, mockLogEvent } = loadAnalyticsService();
+
+    service.trackSignUpStarted();
+    service.trackSignup('alice@example.com');
+    service.trackDemoOpened('Sales');
+    await flush();
+
+    const names = mockLogEvent.mock.calls.map(([, name]) => name);
+    expect(names).toEqual(['sign_up_started', 'sign_up_completed', 'demo_opened']);
+    expect(mockLogEvent.mock.calls[0][2]).toEqual(expect.objectContaining({ method: 'email' }));
+    expect(mockLogEvent.mock.calls[1][2]).toEqual(expect.objectContaining({ method: 'email' }));
+    expect(mockLogEvent.mock.calls[2][2]).toEqual(expect.objectContaining({ role: 'Sales' }));
+    mockLogEvent.mock.calls.forEach(([, , params]) => {
+      expect(params.username).toBeUndefined();
+      expect(JSON.stringify(params)).not.toMatch(/alice/);
+    });
+  });
+
+  it('does not send email addresses with login, logout or invoice_sent', async () => {
+    const { service, mockLogEvent } = loadAnalyticsService();
+
+    service.trackLogin('alice@example.com', 'email');
+    service.trackLogout('alice@example.com');
+    service.trackInvoiceSent('INV-1', 'bob@example.com');
+    await flush();
+
+    const names = mockLogEvent.mock.calls.map(([, name]) => name);
+    expect(names).toEqual(['login', 'logout', 'invoice_sent']);
+    mockLogEvent.mock.calls.forEach(([, , params]) => {
+      expect(JSON.stringify(params)).not.toMatch(/@example\.com/);
+    });
+  });
+
+  it('swallows logging failures and writes to console.error', async () => {
     const error = new Error('firebase down');
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     const { service } = loadAnalyticsService({ logEventImpl: () => { throw error; } });
 
     service.trackApiError('/api/items', 500, 'boom');
+    await flush();
 
     expect(consoleSpy).toHaveBeenCalledWith('Analytics error (api_error):', error);
 

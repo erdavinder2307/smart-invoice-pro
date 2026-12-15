@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Privacy, { GRIEVANCE_OFFICER, PROCESSORS } from '../../pages/Privacy';
 
@@ -34,5 +34,14 @@ describe('Privacy', () => {
     renderPage();
     PROCESSORS.forEach((p) => expect(screen.getByText(new RegExp(`^${p.name}:`))).toBeInTheDocument());
     expect(screen.getByText(/Microsoft Azure in the Central India region/)).toBeInTheDocument();
+  });
+
+  it('explains that analytics is used only with cookie consent, with a way to change it', () => {
+    localStorage.setItem('sb_analytics_consent', 'granted');
+    renderPage();
+    expect(screen.getByText(/We use Google Analytics \(through Google Firebase\) only if you accept it in the cookie notice/)).toBeInTheDocument();
+    expect(screen.getByText(/We do not send your name or email in these events/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
+    expect(localStorage.getItem('sb_analytics_consent')).toBeNull();
   });
 });

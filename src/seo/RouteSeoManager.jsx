@@ -12,7 +12,13 @@ const SELF_MANAGED_PUBLIC_ROUTES = new Set([
   '/api-docs',
   '/privacy',
   '/terms',
-  '/cookies'
+  '/cookies',
+  // Auth pages render their own SeoHead (title + noindex). A second
+  // "Application Portal" <title> here would compete with it in <head>.
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/customer/login'
 ]);
 
 const RouteSeoManager = () => {

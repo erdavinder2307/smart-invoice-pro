@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, Chip, Container, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Container, Link, Stack, Typography } from '@mui/material';
 import { ArrowForward } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 
@@ -40,104 +40,113 @@ export const HeroBadge = ({ icon, label }) => (
 );
 
 export const HeroActions = ({ primaryAction, secondaryAction, tertiaryAction }) => (
-  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.75} sx={{ mb: 2.5 }} alignItems={{ xs: 'stretch', sm: 'center' }}>
-    {primaryAction && (
-      <Button
-        component={motion.button}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        variant="contained"
-        endIcon={primaryAction.endIcon || <ArrowForward />}
-        onClick={primaryAction.onClick}
-        href={primaryAction.href}
-        target={primaryAction.target}
-        rel={primaryAction.rel}
-        sx={{
-          px: 3.4,
-          py: 1.4,
-          borderRadius: '12px',
-          fontSize: '1rem',
-          fontWeight: 700,
-          color: '#0a1530',
-          textTransform: 'none',
-          background:
-            'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(230,239,255,1) 100%)',
-          boxShadow: '0 18px 40px rgba(0,0,0,0.28)',
-          '&:hover': {
+  <Box sx={{ mb: 2.5 }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.75} alignItems={{ xs: 'stretch', sm: 'center' }}>
+      {primaryAction && (
+        <Button
+          component={motion.button}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          variant="contained"
+          endIcon={primaryAction.endIcon || <ArrowForward />}
+          onClick={primaryAction.onClick}
+          href={primaryAction.href}
+          target={primaryAction.target}
+          rel={primaryAction.rel}
+          sx={{
+            px: 3.4,
+            py: 1.4,
+            borderRadius: '12px',
+            fontSize: '1rem',
+            fontWeight: 700,
+            color: '#0a1530',
+            textTransform: 'none',
+            whiteSpace: 'nowrap',
+            minWidth: { sm: 160 },
             background:
-              'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(214,230,255,1) 100%)'
-          },
-          ...primaryAction.sx
-        }}
-      >
-        {primaryAction.label}
-      </Button>
-    )}
+              'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(230,239,255,1) 100%)',
+            boxShadow: '0 18px 40px rgba(0,0,0,0.28)',
+            '&:hover': {
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(214,230,255,1) 100%)'
+            },
+            ...primaryAction.sx
+          }}
+        >
+          {primaryAction.label}
+        </Button>
+      )}
 
-    {secondaryAction && (
-      <Button
-        component={motion.button}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        variant="outlined"
-        onClick={secondaryAction.onClick}
-        href={secondaryAction.href}
-        target={secondaryAction.target}
-        rel={secondaryAction.rel}
-        startIcon={secondaryAction.startIcon}
-        endIcon={secondaryAction.endIcon}
-        sx={{
-          px: 3.2,
-          py: 1.35,
-          borderRadius: '12px',
-          fontSize: '1rem',
-          fontWeight: 600,
-          color: '#e9f1ff',
-          textTransform: 'none',
-          borderColor: 'rgba(221,231,255,0.42)',
-          backgroundColor: 'rgba(255,255,255,0.02)',
-          '&:hover': {
-            borderColor: 'rgba(240,246,255,0.78)',
-            backgroundColor: 'rgba(255,255,255,0.08)'
-          },
-          ...secondaryAction.sx
-        }}
-      >
-        {secondaryAction.label}
-      </Button>
-    )}
+      {secondaryAction && (
+        <Button
+          component={motion.button}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          variant="outlined"
+          onClick={secondaryAction.onClick}
+          href={secondaryAction.href}
+          target={secondaryAction.target}
+          rel={secondaryAction.rel}
+          startIcon={secondaryAction.startIcon}
+          endIcon={secondaryAction.endIcon}
+          sx={{
+            px: 3.2,
+            py: 1.35,
+            borderRadius: '12px',
+            fontSize: '1rem',
+            fontWeight: 600,
+            color: '#e9f1ff',
+            textTransform: 'none',
+            whiteSpace: 'nowrap',
+            minWidth: { sm: 160 },
+            borderColor: 'rgba(221,231,255,0.42)',
+            backgroundColor: 'rgba(255,255,255,0.02)',
+            '&:hover': {
+              borderColor: 'rgba(240,246,255,0.78)',
+              backgroundColor: 'rgba(255,255,255,0.08)'
+            },
+            ...secondaryAction.sx
+          }}
+        >
+          {secondaryAction.label}
+        </Button>
+      )}
+
+    </Stack>
 
     {tertiaryAction && (
-      <Button
-        component={motion.button}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        variant="text"
+      <Link
+        component={tertiaryAction.href ? 'a' : 'button'}
+        type={tertiaryAction.href ? undefined : 'button'}
         onClick={tertiaryAction.onClick}
         href={tertiaryAction.href}
         target={tertiaryAction.target}
         rel={tertiaryAction.rel}
-        startIcon={tertiaryAction.startIcon}
-        endIcon={tertiaryAction.endIcon}
+        underline="always"
         sx={{
-          px: 2.5,
-          py: 1.35,
-          borderRadius: '12px',
-          fontSize: '1rem',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.75,
+          mt: 1.5,
+          p: 0,
+          border: 0,
+          background: 'none',
+          cursor: 'pointer',
+          font: 'inherit',
+          fontSize: '0.92rem',
           fontWeight: 500,
-          color: 'rgba(233, 241, 255, 0.8)',
-          textTransform: 'none',
-          '&:hover': {
-            color: '#ffffff',
-            backgroundColor: 'rgba(255,255,255,0.05)'
-          },
+          color: 'rgba(233, 241, 255, 0.85)',
+          textDecorationColor: 'rgba(233, 241, 255, 0.45)',
+          '& .MuiSvgIcon-root': { fontSize: '1.1rem' },
+          '&:hover': { color: '#ffffff', textDecorationColor: '#ffffff' },
           ...tertiaryAction.sx
         }}
       >
+        {tertiaryAction.startIcon}
         {tertiaryAction.label}
-      </Button>
+      </Link>
     )}
-  </Stack>
+  </Box>
 );
 
 const PublicHeroSection = ({

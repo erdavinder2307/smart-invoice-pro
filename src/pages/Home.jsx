@@ -97,7 +97,7 @@ const Home = () => {
                 variants={staggerContainer}
               >
                 <motion.div variants={fadeInUp}>
-                  <Typography sx={{ ...homeTokens.heading.section, color: 'text.primary', mb: 2 }}>
+                  <Typography component="h2" sx={{ ...homeTokens.heading.section, color: 'text.primary', mb: 2 }}>
                     Built for Modern Businesses
                   </Typography>
                   <Typography sx={{ ...homeTokens.heading.bodyLead, mb: 3.2 }}>
@@ -229,7 +229,7 @@ const Home = () => {
             viewport={{ once: true }}
             variants={fadeInUp}
           >
-            <Typography sx={{ fontSize: { xs: '2rem', md: '2.75rem' }, fontWeight: 800, mb: 2, color: 'white', lineHeight: 1.15 }}>
+            <Typography component="h2" sx={{ fontSize: { xs: '2rem', md: '2.75rem' }, fontWeight: 800, mb: 2, color: 'white', lineHeight: 1.15 }}>
               Ready to Transform Your Business?
             </Typography>
             <Typography sx={{ mb: 4, color: 'grey.400', maxWidth: 620, mx: 'auto', fontSize: { xs: '1rem', md: '1.1rem' }, lineHeight: 1.7 }}>
@@ -254,7 +254,7 @@ const Home = () => {
                 }
               }}
             >
-              Get Started Today
+              Start Free
             </Button>
             <Typography sx={{ mt: 2.5, color: 'grey.400', fontSize: '0.95rem' }}>
               30-day free trial, no card needed ·{' '}

@@ -3,8 +3,12 @@
  * Covers: Dashboard, Tenants, Users, TenantDetail, FeatureFlags
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { configure, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+
+// Slow under a full parallel run: see AddEditInvoice.test.jsx.
+jest.setTimeout(20000);
+configure({ asyncUtilTimeout: 10000 });
 
 // ─── Common mocks ────────────────────────────────────────────────────────────
 

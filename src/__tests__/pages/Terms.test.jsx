@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { LEGAL_LAST_UPDATED } from '../../components/Layout/LegalPage';
 import Terms from '../../pages/Terms';
 import { LEGAL_ENTITY } from '../../config/legalEntity';
 import { TRIAL_DAYS } from '../../config/plans';
@@ -17,10 +18,11 @@ describe('Terms', () => {
       </MemoryRouter>
     );
 
-  it('is a draft naming the Indian company as the seller', () => {
+  it('is dated and names the Indian company as the seller', () => {
     renderPage();
     expect(screen.getByRole('heading', { level: 1, name: 'Terms of Service' })).toBeInTheDocument();
-    expect(screen.getByText('Draft — pending legal review')).toBeInTheDocument();
+    expect(screen.getByText(`Last updated: ${LEGAL_LAST_UPDATED}`)).toBeInTheDocument();
+    expect(screen.queryByText(/draft|pending legal review/i)).not.toBeInTheDocument();
     expect(screen.getByText(new RegExp(`CIN ${LEGAL_ENTITY.cin}, GSTIN ${LEGAL_ENTITY.gstin}`))).toBeInTheDocument();
   });
 

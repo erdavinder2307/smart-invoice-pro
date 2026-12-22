@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { LEGAL_LAST_UPDATED } from '../../components/Layout/LegalPage';
 import Refund from '../../pages/Refund';
 import { SUPPORT_EMAIL } from '../../pages/Support';
 import { TRIAL_DAYS } from '../../config/plans';
@@ -17,10 +18,11 @@ describe('Refund', () => {
       </MemoryRouter>
     );
 
-  it('is marked as a draft pending legal review', () => {
+  it('shows the last updated date and no draft label', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Refund and cancellation policy' })).toBeInTheDocument();
-    expect(screen.getByText('Draft — pending legal review')).toBeInTheDocument();
+    expect(screen.getByText(`Last updated: ${LEGAL_LAST_UPDATED}`)).toBeInTheDocument();
+    expect(screen.queryByText(/draft|pending legal review/i)).not.toBeInTheDocument();
   });
 
   it('states the trial, cancellation and duplicate-charge rules', () => {

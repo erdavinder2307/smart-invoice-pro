@@ -22,22 +22,7 @@ const LegalPage = ({ title, seoTitle, seoDescription, canonicalPath, intro, sect
         >
           {title}
         </Typography>
-        <Typography sx={{ color: '#64748B', mb: 2 }}>Last updated: {LEGAL_LAST_UPDATED}</Typography>
-        <Typography
-          sx={{
-            display: 'inline-block',
-            mb: 4,
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 1,
-            bgcolor: '#FEF3C7',
-            color: '#92400E',
-            fontWeight: 600,
-            fontSize: '0.9rem'
-          }}
-        >
-          Draft — pending legal review
-        </Typography>
+        <Typography sx={{ color: '#64748B', mb: 4 }}>Last updated: {LEGAL_LAST_UPDATED}</Typography>
         {intro && (
           <Typography paragraph sx={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.7, mb: 4 }}>
             {intro}

@@ -175,7 +175,7 @@ const PaymentsMade = () => {
                       <LineChart data={reportData.daily_trend}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis />
+                        <YAxis width="auto" />
                         <RechartsTooltip formatter={(v) => fmt(v)} />
                         <Line type="monotone" dataKey="total" stroke="#F44336" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>

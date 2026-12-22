@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { LEGAL_LAST_UPDATED } from '../../components/Layout/LegalPage';
 import Privacy, { GRIEVANCE_OFFICER, PROCESSORS } from '../../pages/Privacy';
 
 jest.mock('../../components/Layout/Header', () => () => null);
@@ -15,10 +16,11 @@ describe('Privacy', () => {
       </MemoryRouter>
     );
 
-  it('is a DPDP Act draft, not the old GDPR/CCPA text', () => {
+  it('is a dated DPDP Act policy, not the old GDPR/CCPA text', () => {
     renderPage();
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeInTheDocument();
-    expect(screen.getByText('Draft — pending legal review')).toBeInTheDocument();
+    expect(screen.getByText(`Last updated: ${LEGAL_LAST_UPDATED}`)).toBeInTheDocument();
+    expect(screen.queryByText(/draft|pending legal review/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Digital Personal Data Protection Act, 2023/)).toBeInTheDocument();
     expect(screen.queryByText(/GDPR|CCPA|California/)).not.toBeInTheDocument();
   });

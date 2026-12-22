@@ -148,4 +148,19 @@ describe("BillList", () => {
 
     await waitFor(() => expect(billService.markBillAsPaid).toHaveBeenCalledTimes(1));
   });
+
+  it("does not open an archived bill, which has to be restored first", async () => {
+    renderBillList();
+    fireEvent.click(await screen.findByText("BILL-001"));
+    expect(mockNavigate).toHaveBeenCalledWith("/bills/b-1");
+
+    fireEvent.mouseDown(screen.getAllByRole("combobox")[0]);
+    fireEvent.click(screen.getByRole("option", { name: "Archived" }));
+    await waitFor(() => expect(billService.getBillsList.mock.calls.slice(-1)[0][0].lifecycle).toBe("archived"));
+    mockNavigate.mockClear();
+
+    fireEvent.click(await screen.findByText("BILL-001"));
+    expect(mockNavigate).not.toHaveBeenCalledWith("/bills/b-1");
+    expect(screen.getByRole("button", { name: "View" })).toBeDisabled();
+  });
 });

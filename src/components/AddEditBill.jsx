@@ -464,7 +464,8 @@ const AddEditBill = () => {
       try {
         setCheckingDuplicate(true);
         const res = await axios.get(createApiUrl("/api/bills"), {
-          params: { include_meta: 1, q: normalized, page: 1, page_size: 20 },
+          // Archived bills keep their number.
+          params: { include_meta: 1, q: normalized, page: 1, page_size: 20, lifecycle: "all" },
         });
         const payload = res.data;
         const rows = Array.isArray(payload)

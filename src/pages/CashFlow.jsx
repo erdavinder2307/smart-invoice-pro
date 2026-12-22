@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
+import { formatCurrency } from '../utils/intlFormatters';
 import { exportCashFlowPDF, exportCashFlowExcel } from '../utils/reportExport';
 import {
   Box,
@@ -56,7 +58,7 @@ const CashFlow = () => {
   // Default to current year
   const currentYear = new Date().getFullYear();
   const [startDate, setStartDate] = useState(`${currentYear}-01-01`);
-  const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(formatDateOnly(new Date()));
 
   const userStr = localStorage.getItem('user');
   const userId = userStr ? JSON.parse(userStr).id : null;
@@ -107,18 +109,21 @@ const CashFlow = () => {
   const resetDates = () => {
     const currentYear = new Date().getFullYear();
     setStartDate(`${currentYear}-01-01`);
-    setEndDate(new Date().toISOString().split('T')[0]);
+    setEndDate(formatDateOnly(new Date()));
   };
+
+  // The API sends money that went out as a negative number.
+  const expensesPaid = reportData ? Math.abs(reportData.operating_activities.cash_paid_for_expenses) : 0;
+  const suppliersPaid = reportData ? Math.abs(reportData.operating_activities.cash_paid_to_suppliers) : 0;
+  const netCashFlow = reportData ? reportData.operating_activities.net_cash_from_operating : 0;
+  const isPositive = netCashFlow >= 0;
 
   // Prepare data for chart
   const chartData = reportData ? [
     { name: 'Cash Received', value: reportData.operating_activities.cash_received_from_customers, color: '#4CAF50' },
-    { name: 'Expenses Paid', value: -reportData.operating_activities.cash_paid_for_expenses, color: '#F44336' },
-    { name: 'Suppliers Paid', value: -reportData.operating_activities.cash_paid_to_suppliers, color: '#FF9800' }
+    { name: 'Expenses Paid', value: -expensesPaid, color: '#F44336' },
+    { name: 'Suppliers Paid', value: -suppliersPaid, color: '#FF9800' }
   ] : [];
-
-  const netCashFlow = reportData ? reportData.operating_activities.net_cash_from_operating : 0;
-  const isPositive = netCashFlow >= 0;
 
   return (
     <MainLayout>
@@ -220,7 +225,7 @@ const CashFlow = () => {
                       </Typography>
                     </Box>
                     <Typography variant="h4" fontWeight="bold" color="success.main">
-                      ${reportData.operating_activities.cash_received_from_customers.toLocaleString()}
+                      {formatCurrency(reportData.operating_activities.cash_received_from_customers)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -236,7 +241,7 @@ const CashFlow = () => {
                       </Typography>
                     </Box>
                     <Typography variant="h4" fontWeight="bold" color="error.main">
-                      ${reportData.operating_activities.cash_paid_for_expenses.toLocaleString()}
+                      {formatCurrency(expensesPaid)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -252,7 +257,7 @@ const CashFlow = () => {
                       </Typography>
                     </Box>
                     <Typography variant="h4" fontWeight="bold" color="warning.main">
-                      ${reportData.operating_activities.cash_paid_to_suppliers.toLocaleString()}
+                      {formatCurrency(suppliersPaid)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -272,7 +277,7 @@ const CashFlow = () => {
                       </Typography>
                     </Box>
                     <Typography variant="h4" fontWeight="bold" color={isPositive ? 'primary.main' : 'error.main'}>
-                      ${Math.abs(netCashFlow).toLocaleString()}
+                      {formatCurrency(netCashFlow)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -291,7 +296,7 @@ const CashFlow = () => {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <RechartsTooltip 
-                    formatter={(value) => `$${Math.abs(value).toLocaleString()}`}
+                    formatter={(value) => formatCurrency(value)}
                   />
                   <Legend />
                   <Bar dataKey="value" name="Amount">
@@ -321,19 +326,19 @@ const CashFlow = () => {
                     <TableRow>
                       <TableCell sx={{ pl: 4 }}>Cash Received from Customers</TableCell>
                       <TableCell align="right" sx={{ color: 'success.main', fontWeight: 'bold' }}>
-                        ${reportData.operating_activities.cash_received_from_customers.toLocaleString()}
+                        {formatCurrency(reportData.operating_activities.cash_received_from_customers)}
                       </TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ pl: 4 }}>Cash Paid for Operating Expenses</TableCell>
                       <TableCell align="right" sx={{ color: 'error.main', fontWeight: 'bold' }}>
-                        ($${reportData.operating_activities.cash_paid_for_expenses.toLocaleString()})
+                        ({formatCurrency(expensesPaid)})
                       </TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ pl: 4 }}>Cash Paid to Suppliers</TableCell>
                       <TableCell align="right" sx={{ color: 'error.main', fontWeight: 'bold' }}>
-                        ($${reportData.operating_activities.cash_paid_to_suppliers.toLocaleString()})
+                        ({formatCurrency(suppliersPaid)})
                       </TableCell>
                     </TableRow>
                     <TableRow sx={{ bgcolor: isPositive ? 'success.50' : 'error.50' }}>
@@ -341,9 +346,7 @@ const CashFlow = () => {
                         Net Cash from Operating Activities
                       </TableCell>
                       <TableCell align="right" sx={{ fontWeight: 'bold', color: isPositive ? 'success.main' : 'error.main' }}>
-                        {isPositive ? '$' : '($'}
-                        {Math.abs(netCashFlow).toLocaleString()}
-                        {!isPositive && ')'}
+                        {isPositive ? formatCurrency(netCashFlow) : `(${formatCurrency(-netCashFlow)})`}
                       </TableCell>
                     </TableRow>
                   </TableBody>
@@ -364,7 +367,7 @@ const CashFlow = () => {
                       Total Cash Inflow
                     </Typography>
                     <Typography variant="h5" color="success.main" fontWeight="bold">
-                      ${reportData.operating_activities.cash_received_from_customers.toLocaleString()}
+                      {formatCurrency(reportData.operating_activities.cash_received_from_customers)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                       Revenue collected from customers
@@ -377,10 +380,7 @@ const CashFlow = () => {
                       Total Cash Outflow
                     </Typography>
                     <Typography variant="h5" color="error.main" fontWeight="bold">
-                      ${(
-                        reportData.operating_activities.cash_paid_for_expenses +
-                        reportData.operating_activities.cash_paid_to_suppliers
-                      ).toLocaleString()}
+                      {formatCurrency(expensesPaid + suppliersPaid)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                       Expenses and supplier payments

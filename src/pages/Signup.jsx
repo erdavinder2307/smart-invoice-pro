@@ -6,6 +6,7 @@ import {
   CardContent,
   TextField,
   Button,
+  Link,
   Typography,
   Container,
   Alert,
@@ -30,6 +31,7 @@ import {
 import { motion } from 'framer-motion';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
+import { LEGAL_LAST_UPDATED } from '../components/Layout/LegalPage';
 import SeoHead from '../seo/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import analyticsService from '../services/analyticsService';
@@ -123,7 +125,8 @@ const SignupPage = () => {
     try {
       await register({
         username: formData.username,
-        password: formData.password
+        password: formData.password,
+        policy_version: LEGAL_LAST_UPDATED
       });
       // Track signup event
       analyticsService.trackSignup(formData.username);
@@ -582,6 +585,21 @@ const SignupPage = () => {
                         },
                       }}
                     />
+                  </motion.div>
+
+                  {/* Opens in a new tab so a half-filled form is not lost */}
+                  <motion.div variants={fadeInUp}>
+                    <Typography variant="body2" sx={{ mb: 2, textAlign: 'center', color: 'text.secondary' }}>
+                      By creating an account you agree to our{' '}
+                      <Link component={RouterLink} to="/terms" target="_blank" rel="noopener" sx={{ color: '#2563EB' }}>
+                        Terms
+                      </Link>{' '}
+                      and{' '}
+                      <Link component={RouterLink} to="/privacy" target="_blank" rel="noopener" sx={{ color: '#2563EB' }}>
+                        Privacy Policy
+                      </Link>
+                      .
+                    </Typography>
                   </motion.div>
 
                   {/* Submit Button */}

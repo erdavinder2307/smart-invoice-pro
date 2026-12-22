@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import analyticsService from '../services/analyticsService';
 import { getConsent, onConsentChange } from '../services/analyticsConsent';
+import { updateAnalyticsForPage } from '../config/firebase';
 
 /**
  * Hook to track page views on route changes
@@ -82,6 +83,7 @@ export const usePageTracking = () => {
       return 'Page';
     };
 
+    updateAnalyticsForPage();
     const pageTitle = getPageTitle(location.pathname);
     analyticsService.trackPageView(location.pathname, pageTitle);
 

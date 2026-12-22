@@ -1,17 +1,20 @@
 import { logEvent, getAnalyticsInstance } from '../config/firebase';
 import { hasAnalyticsConsent } from './analyticsConsent';
+import { hasSecretInUrl, safePageParams } from './analyticsUrl';
 
 /**
  * Send one event. A no-op until the visitor accepts analytics in the cookie
  * notice; the Analytics instance is created lazily on the first event after consent.
+ * Nothing is sent from a page whose address contains a secret link.
  */
 const send = (eventName, params) => {
-  if (!hasAnalyticsConsent()) return Promise.resolve();
+  if (!hasAnalyticsConsent() || hasSecretInUrl(window.location)) return Promise.resolve();
+  const pageParams = safePageParams();
   return Promise.resolve(getAnalyticsInstance())
     .then((instance) => {
       if (!instance) return;
       try {
-        logEvent(instance, eventName, params);
+        logEvent(instance, eventName, { ...params, ...pageParams });
       } catch (error) {
         console.error(`Analytics error (${eventName}):`, error);
       }

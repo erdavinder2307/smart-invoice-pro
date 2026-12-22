@@ -47,9 +47,10 @@ describe('firebase analytics gate', () => {
   const loadFirebase = () => {
     let firebase;
     mocks = {
-      getAnalytics: jest.fn(() => ({ id: 'analytics' })),
+      initializeAnalytics: jest.fn(() => ({ id: 'analytics' })),
       isSupported: jest.fn(() => Promise.resolve(true)),
       setAnalyticsCollectionEnabled: jest.fn(),
+      setDefaultEventParameters: jest.fn(),
     };
     jest.isolateModules(() => {
       jest.doMock('firebase/app', () => ({ initializeApp: jest.fn(() => ({ id: 'app' })) }));
@@ -67,13 +68,14 @@ describe('firebase analytics gate', () => {
   afterEach(() => {
     process.env = OLD_ENV;
     localStorage.clear();
+    window.history.replaceState(null, '', '/');
   });
 
   it('does not initialise analytics at load or without consent', async () => {
     const firebase = loadFirebase();
-    expect(mocks.getAnalytics).not.toHaveBeenCalled();
+    expect(mocks.initializeAnalytics).not.toHaveBeenCalled();
     await expect(firebase.getAnalyticsInstance()).resolves.toBeNull();
-    expect(mocks.getAnalytics).not.toHaveBeenCalled();
+    expect(mocks.initializeAnalytics).not.toHaveBeenCalled();
   });
 
   it('does not initialise analytics without a measurement id, even with consent', async () => {
@@ -81,16 +83,42 @@ describe('firebase analytics gate', () => {
     localStorage.setItem('sb_analytics_consent', 'granted');
     const firebase = loadFirebase();
     await expect(firebase.getAnalyticsInstance()).resolves.toBeNull();
-    expect(mocks.getAnalytics).not.toHaveBeenCalled();
+    expect(mocks.initializeAnalytics).not.toHaveBeenCalled();
   });
 
   it('initialises analytics after consent and stops collection when declined later', async () => {
     const firebase = loadFirebase();
     setConsent('granted');
     await expect(firebase.getAnalyticsInstance()).resolves.toEqual({ id: 'analytics' });
-    expect(mocks.getAnalytics).toHaveBeenCalledTimes(1);
+    expect(mocks.initializeAnalytics).toHaveBeenCalledTimes(1);
 
     setConsent('denied');
     expect(mocks.setAnalyticsCollectionEnabled).toHaveBeenCalledWith({ id: 'analytics' }, false);
+  });
+
+  it('leaves out the automatic page view, so each page is counted once', async () => {
+    setConsent('granted');
+    await loadFirebase().getAnalyticsInstance();
+    expect(mocks.initializeAnalytics).toHaveBeenCalledWith({ id: 'app' }, { config: { send_page_view: false } });
+  });
+
+  it('turns collection off on a page with a secret link and on again after it', async () => {
+    setConsent('granted');
+    const firebase = loadFirebase();
+    await firebase.getAnalyticsInstance();
+    const lastEnabled = () => mocks.setAnalyticsCollectionEnabled.mock.calls.at(-1)[1];
+    expect(lastEnabled()).toBe(true);
+
+    window.history.replaceState(null, '', '/portal/invoice/s3cret');
+    firebase.updateAnalyticsForPage();
+    expect(lastEnabled()).toBe(false);
+    expect(JSON.stringify(mocks.setDefaultEventParameters.mock.calls)).not.toContain('s3cret');
+
+    window.history.replaceState(null, '', '/login');
+    firebase.updateAnalyticsForPage();
+    expect(lastEnabled()).toBe(true);
+    expect(mocks.setDefaultEventParameters).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page_location: 'http://localhost/login' })
+    );
   });
 });

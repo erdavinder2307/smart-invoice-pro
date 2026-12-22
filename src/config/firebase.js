@@ -1,12 +1,14 @@
 import { initializeApp } from 'firebase/app';
 import {
-  getAnalytics,
+  initializeAnalytics,
   isSupported as isAnalyticsSupported,
   logEvent,
   setAnalyticsCollectionEnabled,
+  setDefaultEventParameters,
 } from 'firebase/analytics';
 import { getMessaging, onMessage } from 'firebase/messaging';
 import { hasAnalyticsConsent, isAnalyticsConfigured, onConsentChange } from '../services/analyticsConsent';
+import { hasSecretInUrl, safePageParams } from '../services/analyticsUrl';
 
 /**
  * Firebase Configuration
@@ -61,6 +63,21 @@ try {
 }
 
 /**
+ * Call after every page change. Google also records some events by itself
+ * (scrolls, time on page), so collection is off on pages with a secret link
+ * and those events get the cleaned address everywhere else.
+ */
+const updateAnalyticsForPage = () => {
+  if (!analytics) return;
+  try {
+    setAnalyticsCollectionEnabled(analytics, hasAnalyticsConsent() && !hasSecretInUrl(window.location));
+    setDefaultEventParameters(safePageParams());
+  } catch (error) {
+    console.warn('Analytics update failed:', error?.message);
+  }
+};
+
+/**
  * Returns a Promise of the Analytics instance, or null when analytics is not
  * configured, not consented to, or not supported by the browser.
  */
@@ -73,7 +90,10 @@ const getAnalyticsInstance = () => {
     analyticsPromise = isAnalyticsSupported()
       .then((supported) => {
         if (!supported) return null;
-        analytics = getAnalytics(app);
+        // usePageTracking sends page_view itself, so the automatic one is off.
+        setDefaultEventParameters(safePageParams());
+        analytics = initializeAnalytics(app, { config: { send_page_view: false } });
+        updateAnalyticsForPage();
         return analytics;
       })
       .catch((error) => {
@@ -87,14 +107,7 @@ const getAnalyticsInstance = () => {
 
 // If the visitor changes their choice later, turn collection off (or back on)
 // for an instance that already exists.
-onConsentChange((value) => {
-  if (!analytics) return;
-  try {
-    setAnalyticsCollectionEnabled(analytics, value === 'granted');
-  } catch (error) {
-    console.warn('Analytics consent update failed:', error?.message);
-  }
-});
+onConsentChange(() => updateAnalyticsForPage());
 
-export { app, analytics, messaging, getAnalyticsInstance };
+export { app, analytics, messaging, getAnalyticsInstance, updateAnalyticsForPage };
 export { logEvent };

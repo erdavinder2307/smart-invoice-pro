@@ -23,7 +23,30 @@ describe('analyticsService', () => {
     localStorage.setItem('sb_analytics_consent', 'granted');
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it.each(['/reset-password/s3cret', '/portal/invoice/s3cret', '/verify-email?token=s3cret'])(
+    'sends nothing from %s',
+    async (address) => {
+      window.history.replaceState(null, '', address);
+      const { service, mockLogEvent } = loadAnalyticsService();
+      service.trackPageView(window.location.pathname, 'Page');
+      service.trackError('Oops', 'failed');
+      await flush();
+      expect(mockLogEvent).not.toHaveBeenCalled();
+    }
+  );
+
+  it('sends the page address with campaign parameters only', async () => {
+    window.history.replaceState(null, '', '/signup?plan=starter&email=a%40b.co&utm_source=ads&gclid=x1#top');
+    const { service, mockLogEvent } = loadAnalyticsService();
+    service.trackSignUpStarted();
+    await flush();
+    expect(mockLogEvent.mock.calls[0][2].page_location).toBe('http://localhost/signup?utm_source=ads&gclid=x1');
+  });
 
   it('tracks all supported events with expected payload shapes', async () => {
     const { service, mockLogEvent } = loadAnalyticsService();

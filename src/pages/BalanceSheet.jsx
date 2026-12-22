@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
+import { formatCurrency } from '../utils/intlFormatters';
 import { exportBalanceSheetPDF, exportBalanceSheetExcel } from '../utils/reportExport';
 import {
   Box,
@@ -50,7 +52,7 @@ const BalanceSheet = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
-  const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split('T')[0]);
+  const [asOfDate, setAsOfDate] = useState(formatDateOnly(new Date()));
 
   const userStr = localStorage.getItem('user');
   const userId = userStr ? JSON.parse(userStr).id : null;
@@ -166,7 +168,7 @@ const BalanceSheet = () => {
               <Button
                 variant="outlined"
                 fullWidth
-                onClick={() => setAsOfDate(new Date().toISOString().split('T')[0])}
+                onClick={() => setAsOfDate(formatDateOnly(new Date()))}
               >
                 Reset to Today
               </Button>
@@ -221,7 +223,7 @@ const BalanceSheet = () => {
                       Total Assets
                     </Typography>
                     <Typography variant="h3" fontWeight="bold" color="primary.main">
-                      ${(reportData.assets.total ?? 0).toLocaleString()}
+                      {formatCurrency(reportData.assets.total)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -233,7 +235,7 @@ const BalanceSheet = () => {
                       Total Liabilities
                     </Typography>
                     <Typography variant="h3" fontWeight="bold" color="warning.main">
-                      ${(reportData.liabilities.total ?? 0).toLocaleString()}
+                      {formatCurrency(reportData.liabilities.total)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -245,7 +247,7 @@ const BalanceSheet = () => {
                       Total Equity
                     </Typography>
                     <Typography variant="h3" fontWeight="bold" color="success.main">
-                      ${(reportData.equity.total ?? 0).toLocaleString()}
+                      {formatCurrency(reportData.equity.total)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -303,25 +305,25 @@ const BalanceSheet = () => {
                         <TableRow>
                           <TableCell sx={{ pl: 4 }}>Cash</TableCell>
                           <TableCell align="right">
-                            ${(reportData.assets.current_assets?.cash ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.assets.current_assets?.cash)}
                           </TableCell>
                         </TableRow>
                         <TableRow>
                           <TableCell sx={{ pl: 4 }}>Accounts Receivable</TableCell>
                           <TableCell align="right">
-                            ${(reportData.assets.current_assets?.accounts_receivable ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.assets.current_assets?.accounts_receivable)}
                           </TableCell>
                         </TableRow>
                         <TableRow>
                           <TableCell sx={{ pl: 4 }}>Inventory</TableCell>
                           <TableCell align="right">
-                            ${(reportData.assets.current_assets?.inventory ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.assets.current_assets?.inventory)}
                           </TableCell>
                         </TableRow>
                         <TableRow sx={{ bgcolor: 'primary.50' }}>
                           <TableCell sx={{ fontWeight: 'bold' }}>Total Assets</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                            ${(reportData.assets.total ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.assets.total)}
                           </TableCell>
                         </TableRow>
                       </TableBody>
@@ -349,13 +351,13 @@ const BalanceSheet = () => {
                         <TableRow>
                           <TableCell sx={{ pl: 4 }}>Accounts Payable</TableCell>
                           <TableCell align="right">
-                            ${(reportData.liabilities.current_liabilities?.accounts_payable ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.liabilities.current_liabilities?.accounts_payable)}
                           </TableCell>
                         </TableRow>
                         <TableRow sx={{ bgcolor: 'warning.50' }}>
                           <TableCell sx={{ fontWeight: 'bold' }}>Total Liabilities</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                            ${(reportData.liabilities.total ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.liabilities.total)}
                           </TableCell>
                         </TableRow>
                       </TableBody>
@@ -383,13 +385,13 @@ const BalanceSheet = () => {
                         <TableRow>
                           <TableCell sx={{ pl: 4 }}>Retained Earnings</TableCell>
                           <TableCell align="right">
-                            ${(reportData.equity.retained_earnings ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.equity.retained_earnings)}
                           </TableCell>
                         </TableRow>
                         <TableRow sx={{ bgcolor: 'success.50' }}>
                           <TableCell sx={{ fontWeight: 'bold' }}>Total Equity</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                            ${(reportData.equity.total ?? 0).toLocaleString()}
+                            {formatCurrency(reportData.equity.total)}
                           </TableCell>
                         </TableRow>
                       </TableBody>
@@ -406,19 +408,19 @@ const BalanceSheet = () => {
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                     <Chip
-                      label={`Assets: $${(reportData.assets.total ?? 0).toLocaleString()}`}
+                      label={`Assets: ${formatCurrency(reportData.assets.total)}`}
                       color="primary"
                       sx={{ fontSize: '1rem', p: 2 }}
                     />
                     <Typography variant="h6">=</Typography>
                     <Chip
-                      label={`Liabilities: $${(reportData.liabilities.total ?? 0).toLocaleString()}`}
+                      label={`Liabilities: ${formatCurrency(reportData.liabilities.total)}`}
                       color="warning"
                       sx={{ fontSize: '1rem', p: 2 }}
                     />
                     <Typography variant="h6">+</Typography>
                     <Chip
-                      label={`Equity: $${(reportData.equity.total ?? 0).toLocaleString()}`}
+                      label={`Equity: ${formatCurrency(reportData.equity.total)}`}
                       color="success"
                       sx={{ fontSize: '1rem', p: 2 }}
                     />

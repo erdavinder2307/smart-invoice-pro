@@ -43,7 +43,7 @@ const SalesSummary = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const today = new Date();
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -66,9 +66,9 @@ const SalesSummary = () => {
     if (urlEnd) return urlEnd;
     if (urlRange) {
       const dr = getDateRange(urlRange);
-      return dr ? formatDateOnly(dr.end) : today.toISOString().split('T')[0];
+      return dr ? formatDateOnly(dr.end) : formatDateOnly(today);
     }
-    return today.toISOString().split('T')[0];
+    return formatDateOnly(today);
   });
 
   const userStr = localStorage.getItem('user');
@@ -135,8 +135,8 @@ const SalesSummary = () => {
             <Grid item xs={12} md={3}>
               <Button variant="outlined" fullWidth onClick={() => {
                 const now = new Date();
-                setStartDate(new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0]);
-                setEndDate(now.toISOString().split('T')[0]);
+                setStartDate(formatDateOnly(new Date(now.getFullYear(), 0, 1)));
+                setEndDate(formatDateOnly(now));
               }}>
                 This Year
               </Button>

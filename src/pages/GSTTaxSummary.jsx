@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
 import {
   Box,
   Container,
@@ -40,13 +41,13 @@ const PIE_COLORS = ['#4CAF50', '#2196F3', '#FF9800', '#F44336', '#9C27B0'];
 const GSTTaxSummary = () => {
   const navigate = useNavigate();
   const today = new Date();
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
   const [startDate, setStartDate] = useState(firstOfMonth);
-  const [endDate, setEndDate] = useState(today.toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(formatDateOnly(today));
 
   const userStr = localStorage.getItem('user');
   const userId = userStr ? JSON.parse(userStr).id : null;
@@ -117,8 +118,8 @@ const GSTTaxSummary = () => {
             <Grid item xs={12} md={3}>
               <Button variant="outlined" fullWidth onClick={() => {
                 const now = new Date();
-                setStartDate(new Date(now.getFullYear(), now.getMonth() - 2, 1).toISOString().split('T')[0]);
-                setEndDate(now.toISOString().split('T')[0]);
+                setStartDate(formatDateOnly(new Date(now.getFullYear(), now.getMonth() - 2, 1)));
+                setEndDate(formatDateOnly(now));
               }}>
                 Last Quarter
               </Button>

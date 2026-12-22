@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
+import { overdueTotal } from '../utils/agingTotals';
+import { formatCurrency } from '../utils/intlFormatters';
 import { exportAPAgingPDF, exportAPAgingExcel } from '../utils/reportExport';
 import {
   Box,
@@ -56,7 +59,7 @@ const APAgingReport = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
-  const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split('T')[0]);
+  const [asOfDate, setAsOfDate] = useState(formatDateOnly(new Date()));
   const [exportAnchor, setExportAnchor] = useState(null);
 
   const userStr = localStorage.getItem('user');
@@ -167,7 +170,7 @@ const APAgingReport = () => {
               <Button
                 variant="outlined"
                 fullWidth
-                onClick={() => setAsOfDate(new Date().toISOString().split('T')[0])}
+                onClick={() => setAsOfDate(formatDateOnly(new Date()))}
               >
                 Reset to Today
               </Button>
@@ -190,7 +193,7 @@ const APAgingReport = () => {
                   <CardContent>
                     <Typography variant="h6" gutterBottom>Total Outstanding Payables</Typography>
                     <Typography variant="h3" fontWeight="bold" color="error.main">
-                      ${reportData.total_outstanding.toLocaleString()}
+                      {formatCurrency(reportData.total_outstanding)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                       Across {reportData.total_bills} unpaid bill{reportData.total_bills !== 1 ? 's' : ''}
@@ -206,11 +209,7 @@ const APAgingReport = () => {
                       <Typography variant="h6" color="error.main">Overdue</Typography>
                     </Box>
                     <Typography variant="h4" fontWeight="bold" color="error.main">
-                      ${(
-                        reportData.aging_buckets['31-60'].total +
-                        reportData.aging_buckets['61-90'].total +
-                        reportData.aging_buckets['90+'].total
-                      ).toLocaleString()}
+                      {formatCurrency(overdueTotal(reportData.aging_buckets))}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                       Requires immediate payment
@@ -269,7 +268,7 @@ const APAgingReport = () => {
                           </TableCell>
                           <TableCell align="center">{data.count}</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                            ${data.total.toLocaleString()}
+                            {formatCurrency(data.total)}
                           </TableCell>
                           <TableCell align="right">{percentage}%</TableCell>
                         </TableRow>
@@ -278,7 +277,7 @@ const APAgingReport = () => {
                     <TableRow sx={{ bgcolor: 'grey.100', '& td': { fontWeight: 'bold' } }}>
                       <TableCell>Total</TableCell>
                       <TableCell align="center">{reportData.total_bills}</TableCell>
-                      <TableCell align="right">${reportData.total_outstanding.toLocaleString()}</TableCell>
+                      <TableCell align="right">{formatCurrency(reportData.total_outstanding)}</TableCell>
                       <TableCell align="right">100%</TableCell>
                     </TableRow>
                   </TableBody>
@@ -303,7 +302,7 @@ const APAgingReport = () => {
                       <TableRow key={vendor.vendor_id || idx}>
                         <TableCell>{vendor.vendor_name}</TableCell>
                         <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                          ${vendor.total_outstanding.toLocaleString()}
+                          {formatCurrency(vendor.total_outstanding)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -327,7 +326,7 @@ const APAgingReport = () => {
                       <Typography sx={{ flexGrow: 1 }}>
                         {data.count} bill{data.count !== 1 ? 's' : ''}
                       </Typography>
-                      <Typography fontWeight="bold">${data.total.toLocaleString()}</Typography>
+                      <Typography fontWeight="bold">{formatCurrency(data.total)}</Typography>
                     </Box>
                   </AccordionSummary>
                   <AccordionDetails>
@@ -363,7 +362,7 @@ const APAgingReport = () => {
                                 )}
                               </TableCell>
                               <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                                ${bill.balance_due.toLocaleString()}
+                                {formatCurrency(bill.balance_due)}
                               </TableCell>
                             </TableRow>
                           ))}

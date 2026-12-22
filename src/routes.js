@@ -63,6 +63,7 @@ import InvoicePreferences from './pages/InvoicePreferences';
 import TaxSettings from './pages/TaxSettings';
 import AutomationSettings from './pages/AutomationSettings';
 import IntegrationSettings from './pages/IntegrationSettings';
+import BillingSettings from './pages/BillingSettings';
 import InventorySettings from './pages/InventorySettings';
 import NotificationsPage from './pages/NotificationsPage';
 import AuditLogPage from './pages/AuditLogPage';
@@ -73,8 +74,11 @@ import AdminRoutes from './admin/routes/AdminRoutes';
 import AppLayout from './components/Layout/AppLayout';
 import PermissionRoute from './components/PermissionRoute';
 import Forbidden from './pages/Forbidden';
+import NotFound from './pages/NotFound';
 import RouteSeoManager from './seo/RouteSeoManager';
 import Privacy from './pages/Privacy';
+import Refund from './pages/Refund';
+import Support from './pages/Support';
 import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -251,6 +255,7 @@ const AppRoutes = () => {
             <Route path="/settings/invoice-preferences" element={<DemoRouteBlock><InvoicePreferences /></DemoRouteBlock>} />
             <Route path="/settings/taxes" element={<DemoRouteBlock><TaxSettings /></DemoRouteBlock>} />
             <Route path="/settings/inventory" element={<DemoRouteBlock><InventorySettings /></DemoRouteBlock>} />
+            <Route path="/settings/billing" element={<DemoRouteBlock><BillingSettings /></DemoRouteBlock>} />
           </Route>
           <Route element={<PermissionRoute module="user_management" action="view" />}>
             <Route path="/settings/users" element={<DemoRouteBlock><UserManagement /></DemoRouteBlock>} />
@@ -289,9 +294,10 @@ const AppRoutes = () => {
 
         {/* Coming Soon Pages */}
         <Route path="/api-docs" element={<ComingSoon />} />
-        <Route path="/support" element={<ComingSoon />} />
+        <Route path="/support" element={<Support />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/refund" element={<Refund />} />
         <Route path="/cookies" element={<ComingSoon />} />
         <Route path="/pricing" element={<Pricing />} />
 
@@ -303,6 +309,9 @@ const AppRoutes = () => {
 
         {/* Super Admin Module — fully isolated */}
         <Route path="/admin/*" element={<AdminRoutes />} />
+
+        {/* Any other URL — "Page not found" instead of a blank page */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );

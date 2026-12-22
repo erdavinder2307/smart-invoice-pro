@@ -456,6 +456,9 @@ describe('AddEditBill', () => {
         expect(screen.getByText('Bill Number already exists')).toBeInTheDocument();
       });
       expect(axios.post).not.toHaveBeenCalled();
+      // The number of an archived bill is taken too.
+      const check = axios.get.mock.calls.find(([, config]) => config?.params?.q);
+      expect(check[1].params.lifecycle).toBe('all');
     });
   });
 

@@ -578,7 +578,11 @@ const BillList = () => {
           <BillCard
             bill={bill}
             vendorName={bill.vendor_name || vendorMap.get(String(bill.vendor_id)) || "Unknown Vendor"}
-            onView={() => navigate(`/bills/${bill.id}`)}
+            onView={() => {
+              if (status !== "Archived") {
+                navigate(`/bills/${bill.id}`);
+              }
+            }}
             onEdit={() => {
               if (status !== "Archived") {
                 navigate(`/bills/edit/${bill.id}`);
@@ -599,12 +603,16 @@ const BillList = () => {
               key={bill.id}
               hover
               sx={{
-                cursor: "pointer",
+                cursor: status === "Archived" ? "default" : "pointer",
                 "& .MuiTableCell-root": {
                   py: 1.1,
                 },
               }}
-              onClick={() => navigate(`/bills/${bill.id}`)}
+              onClick={() => {
+                if (status !== "Archived") {
+                  navigate(`/bills/${bill.id}`);
+                }
+              }}
             >
               <TableCell sx={{ width: CHECKBOX_COLUMN_WIDTH, padding: "0 4px" }} onClick={(event) => event.stopPropagation()}>
                 <Checkbox
@@ -632,6 +640,7 @@ const BillList = () => {
                     startIcon={<VisibilityIcon fontSize="small" />}
                     onClick={() => navigate(`/bills/${bill.id}`)}
                     sx={{ textTransform: "none", fontWeight: 600 }}
+                    disabled={status === "Archived"}
                   >
                     View
                   </Button>

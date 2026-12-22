@@ -67,3 +67,17 @@ it.each([
   expect(amounts.length).toBeGreaterThan(0);
   amounts.forEach((axis) => expect(axis.width).toBe('auto'));
 });
+
+// The Grid of MUI 7 ignores `xs` and `md`: without `size` a chart is only as wide as its heading,
+// and the amounts then leave no room for the line.
+it.each([
+  ['Payments Received', <PaymentsReceived />],
+  ['Payments Made', <PaymentsMade />],
+])('%s: the two charts share the width of the page', async (_name, page) => {
+  localStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
+  axios.get.mockResolvedValue({ data: payments });
+  renderWithProviders(page);
+  const trend = await screen.findByText('Daily Trend');
+  expect(trend.closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-md-8');
+  expect(screen.getByText('By Payment Mode').closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-md-4');
+});

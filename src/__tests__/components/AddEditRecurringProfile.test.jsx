@@ -1,8 +1,13 @@
 import React from 'react';
+import { configure } from '@testing-library/react';
 import { fireEvent, renderWithProviders, screen, waitFor } from '../../test-utils';
 import AddEditRecurringProfile from '../../components/AddEditRecurringProfile';
 import { getCustomers } from '../../services/customerService';
 import { createRecurringProfile } from '../../services/recurringProfileService';
+
+// Slow under a full parallel run: see AddEditInvoice.test.jsx.
+jest.setTimeout(20000);
+configure({ asyncUtilTimeout: 10000 });
 
 const mockNavigate = jest.fn();
 

@@ -716,7 +716,7 @@ const Features = () => {
                 border: '1px solid rgba(255,255,255,0.06)'
               }}
             >
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2.5 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2.5 }}>
                 {outcomes.map((item) => (
                   <Paper
                     key={item.title}

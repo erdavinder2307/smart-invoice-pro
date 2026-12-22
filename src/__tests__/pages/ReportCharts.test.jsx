@@ -73,11 +73,11 @@ it.each([
 it.each([
   ['Payments Received', <PaymentsReceived />],
   ['Payments Made', <PaymentsMade />],
-])('%s: the two charts share the width of the page', async (_name, page) => {
+])('%s: the two charts share the width of a wide page, and stack below 1200 px', async (_name, page) => {
   localStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
   axios.get.mockResolvedValue({ data: payments });
   renderWithProviders(page);
   const trend = await screen.findByText('Daily Trend');
-  expect(trend.closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-md-8');
-  expect(screen.getByText('By Payment Mode').closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-md-4');
+  expect(trend.closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-lg-8');
+  expect(screen.getByText('By Payment Mode').closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-lg-4');
 });

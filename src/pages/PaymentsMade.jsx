@@ -166,7 +166,7 @@ const PaymentsMade = () => {
 
             <Grid container spacing={3} sx={{ mb: 3 }}>
               {/* Daily trend */}
-              <Grid size={{ xs: 12, md: 8 }}>
+              <Grid size={{ xs: 12, lg: 8 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>Daily Trend</Typography>
                   <Divider sx={{ mb: 2 }} />
@@ -187,7 +187,7 @@ const PaymentsMade = () => {
               </Grid>
 
               {/* By payment mode */}
-              <Grid size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, lg: 4 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>By Payment Mode</Typography>
                   <Divider sx={{ mb: 2 }} />

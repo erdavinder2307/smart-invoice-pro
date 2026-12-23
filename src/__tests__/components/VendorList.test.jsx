@@ -3,12 +3,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import axios from 'axios';
 import VendorList from '../../components/VendorList';
 import * as vendorService from '../../services/vendorService';
 
 const mockNavigate = jest.fn();
 const mockLocation = { pathname: '/vendors', search: '' };
 
+jest.mock('axios');
 jest.mock('../../services/vendorService');
 jest.mock('@mui/material/useMediaQuery', () => jest.fn(() => false));
 
@@ -19,8 +21,9 @@ jest.mock('../../components/Layout/MainLayout', () => ({
 
 jest.mock('../../components/common/ResponsiveDataView', () => ({
   __esModule: true,
-  default: ({ rows, emptyTitle }) => (
+  default: ({ rows, emptyTitle, renderHeader }) => (
     <div>
+      <table><thead>{renderHeader()}</thead></table>
       {rows.length > 0 ? rows.map((row) => <div key={row.id}>{row.vendor_name}</div>) : <div>{emptyTitle}</div>}
     </div>
   ),
@@ -132,5 +135,18 @@ describe('VendorList', () => {
       const latestParams = vendorService.getVendorsList.mock.calls[vendorService.getVendorsList.mock.calls.length - 1][0];
       expect(latestParams.outstanding).toBe('high_outstanding');
     });
+  });
+
+  it('sends the selected vendors once when archiving them', async () => {
+    axios.post.mockResolvedValue({ data: { processedCount: 1, archivedCount: 1, deletedCount: 0, failedCount: 0 } });
+    renderVendorList();
+    await screen.findByText('Acme Supplies');
+
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Process All/ }));
+
+    await waitFor(() => expect(vendorService.getVendorsList).toHaveBeenCalledTimes(2));
+    expect(axios.post).toHaveBeenCalledTimes(1);
   });
 });

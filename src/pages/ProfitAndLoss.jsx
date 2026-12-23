@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
+import { formatCurrency } from '../utils/intlFormatters';
 import { exportProfitLossPDF, exportProfitLossExcel } from '../utils/reportExport';
 import {
   Box,
@@ -56,10 +58,10 @@ const ProfitAndLoss = () => {
   
   // Default to current year
   const [startDate, setStartDate] = useState(
-    new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0]
+    formatDateOnly(new Date(new Date().getFullYear(), 0, 1))
   );
   const [endDate, setEndDate] = useState(
-    new Date().toISOString().split('T')[0]
+    formatDateOnly(new Date())
   );
 
   const userStr = localStorage.getItem('user');
@@ -192,8 +194,8 @@ const ProfitAndLoss = () => {
                 variant="outlined"
                 fullWidth
                 onClick={() => {
-                  setStartDate(new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0]);
-                  setEndDate(new Date().toISOString().split('T')[0]);
+                  setStartDate(formatDateOnly(new Date(new Date().getFullYear(), 0, 1)));
+                  setEndDate(formatDateOnly(new Date()));
                 }}
               >
                 Reset to Current Year
@@ -223,7 +225,7 @@ const ProfitAndLoss = () => {
                       Total Revenue
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" color="success.main">
-                      ${reportData.revenue.total.toLocaleString()}
+                      {formatCurrency(reportData.revenue.total)}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {reportData.revenue.invoice_count} invoices
@@ -238,7 +240,7 @@ const ProfitAndLoss = () => {
                       Cost of Goods Sold
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" color="warning.main">
-                      ${reportData.cost_of_goods_sold.total.toLocaleString()}
+                      {formatCurrency(reportData.cost_of_goods_sold.total)}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {reportData.cost_of_goods_sold.bill_count} bills
@@ -253,7 +255,7 @@ const ProfitAndLoss = () => {
                       Operating Expenses
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" color="error.main">
-                      ${reportData.expenses.total.toLocaleString()}
+                      {formatCurrency(reportData.expenses.total)}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {reportData.expenses.expense_count} expenses
@@ -277,7 +279,7 @@ const ProfitAndLoss = () => {
                         fontWeight="bold"
                         color={reportData.net_profit > 0 ? 'info.main' : 'error.main'}
                       >
-                        ${Math.abs(reportData.net_profit).toLocaleString()}
+                        {formatCurrency(reportData.net_profit)}
                       </Typography>
                       {reportData.net_profit > 0 ? (
                         <TrendingUpIcon color="success" />
@@ -305,7 +307,7 @@ const ProfitAndLoss = () => {
                     <BarChart data={summaryData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
-                      <YAxis />
+                      <YAxis width="auto" />
                       <RechartsTooltip />
                       <Bar dataKey="value" fill="#8884d8">
                         {summaryData.map((entry, index) => (
@@ -369,33 +371,33 @@ const ProfitAndLoss = () => {
                   <TableBody>
                     <TableRow sx={{ bgcolor: 'success.50' }}>
                       <TableCell><strong>Revenue</strong></TableCell>
-                      <TableCell align="right"><strong>${reportData.revenue.total.toLocaleString()}</strong></TableCell>
+                      <TableCell align="right"><strong>{formatCurrency(reportData.revenue.total)}</strong></TableCell>
                     </TableRow>
                     {Object.entries(reportData.revenue.by_category).map(([category, amount]) => (
                       <TableRow key={category}>
                         <TableCell sx={{ pl: 4 }}>{category}</TableCell>
-                        <TableCell align="right">${amount.toLocaleString()}</TableCell>
+                        <TableCell align="right">{formatCurrency(amount)}</TableCell>
                       </TableRow>
                     ))}
 
                     <TableRow sx={{ bgcolor: 'grey.100' }}>
                       <TableCell><strong>Cost of Goods Sold</strong></TableCell>
-                      <TableCell align="right"><strong>-${reportData.cost_of_goods_sold.total.toLocaleString()}</strong></TableCell>
+                      <TableCell align="right"><strong>{formatCurrency(-reportData.cost_of_goods_sold.total)}</strong></TableCell>
                     </TableRow>
 
                     <TableRow sx={{ bgcolor: 'info.50' }}>
                       <TableCell><strong>Gross Profit</strong></TableCell>
-                      <TableCell align="right"><strong>${reportData.gross_profit.toLocaleString()}</strong></TableCell>
+                      <TableCell align="right"><strong>{formatCurrency(reportData.gross_profit)}</strong></TableCell>
                     </TableRow>
 
                     <TableRow sx={{ bgcolor: 'grey.100' }}>
                       <TableCell><strong>Operating Expenses</strong></TableCell>
-                      <TableCell align="right"><strong>-${reportData.expenses.total.toLocaleString()}</strong></TableCell>
+                      <TableCell align="right"><strong>{formatCurrency(-reportData.expenses.total)}</strong></TableCell>
                     </TableRow>
                     {Object.entries(reportData.expenses.by_category).map(([category, amount]) => (
                       <TableRow key={category}>
                         <TableCell sx={{ pl: 4 }}>{category}</TableCell>
-                        <TableCell align="right">-${amount.toLocaleString()}</TableCell>
+                        <TableCell align="right">{formatCurrency(-amount)}</TableCell>
                       </TableRow>
                     ))}
 
@@ -405,7 +407,7 @@ const ProfitAndLoss = () => {
                     }}>
                       <TableCell>Net Profit</TableCell>
                       <TableCell align="right">
-                        ${reportData.net_profit.toLocaleString()}
+                        {formatCurrency(reportData.net_profit)}
                       </TableCell>
                     </TableRow>
                   </TableBody>

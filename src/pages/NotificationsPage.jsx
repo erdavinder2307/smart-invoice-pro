@@ -23,6 +23,7 @@ import SectionHeader from '../components/common/SectionHeader';
 import EmptyState from '../components/common/EmptyState';
 import { useNotifications } from '../context/NotificationContext';
 import { usePermission } from '../context/PermissionContext';
+import { parseApiTime } from '../utils/apiTime';
 import { useTranslation } from 'react-i18next';
 
 // Maps notification type → required module permission (module, action)
@@ -58,7 +59,7 @@ const TYPE_ICON = {
 
 function relativeTime(iso) {
   if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
+  const diff = Date.now() - parseApiTime(iso).getTime();
   const mins = Math.floor(diff / 60_000);
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins}m ago`;
@@ -66,7 +67,7 @@ function relativeTime(iso) {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return parseApiTime(iso).toLocaleDateString();
 }
 
 const NotificationsPage = () => {

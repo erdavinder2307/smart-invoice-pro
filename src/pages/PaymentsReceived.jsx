@@ -52,7 +52,7 @@ const PaymentsReceived = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const today = new Date();
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -75,9 +75,9 @@ const PaymentsReceived = () => {
     if (urlEnd) return urlEnd;
     if (urlRange) {
       const dr = getDateRange(urlRange);
-      return dr ? formatDateOnly(dr.end) : today.toISOString().split('T')[0];
+      return dr ? formatDateOnly(dr.end) : formatDateOnly(today);
     }
-    return today.toISOString().split('T')[0];
+    return formatDateOnly(today);
   });
 
   const userStr = localStorage.getItem('user');
@@ -136,8 +136,8 @@ const PaymentsReceived = () => {
             <Grid item xs={12} md={3}>
               <Button variant="outlined" fullWidth onClick={() => {
                 const now = new Date();
-                setStartDate(new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0]);
-                setEndDate(now.toISOString().split('T')[0]);
+                setStartDate(formatDateOnly(new Date(now.getFullYear(), 0, 1)));
+                setEndDate(formatDateOnly(now));
               }}>
                 This Year
               </Button>
@@ -187,7 +187,7 @@ const PaymentsReceived = () => {
 
             <Grid container spacing={3} sx={{ mb: 3 }}>
               {/* Daily trend */}
-              <Grid item xs={12} md={8}>
+              <Grid size={{ xs: 12, lg: 8 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>Daily Trend</Typography>
                   <Divider sx={{ mb: 2 }} />
@@ -196,7 +196,7 @@ const PaymentsReceived = () => {
                       <LineChart data={reportData.daily_trend}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis />
+                        <YAxis width="auto" />
                         <RechartsTooltip formatter={(v) => fmt(v)} />
                         <Line type="monotone" dataKey="total" stroke="#4CAF50" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
@@ -208,7 +208,7 @@ const PaymentsReceived = () => {
               </Grid>
 
               {/* by payment mode */}
-              <Grid item xs={12} md={4}>
+              <Grid size={{ xs: 12, lg: 4 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>By Payment Mode</Typography>
                   <Divider sx={{ mb: 2 }} />

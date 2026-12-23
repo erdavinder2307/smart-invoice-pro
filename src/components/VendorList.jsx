@@ -46,7 +46,6 @@ import LifecycleArchiveDialog from './common/LifecycleArchiveDialog';
 import useTableSorting from '../hooks/useTableSorting';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { bulkVendorAction, getVendorsList } from '../services/vendorService';
-import { bulkArchiveEntities, parseBulkArchiveResult } from '../services/bulkArchiveService';
 import { formatCurrency as formatCurrencyByLocale } from '../utils/intlFormatters';
 import { buildSummaryFilterItems } from '../utils/summaryFilterChips';
 
@@ -235,7 +234,6 @@ const VendorList = () => {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [restoreTargetId, setRestoreTargetId] = useState(null);
   const [confirmBulkDeleteOpen, setConfirmBulkDeleteOpen] = useState(false);
-  const [archiveBulkPending, setArchiveBulkPending] = useState(false);
   const [uiError, setUiError] = useState('');
   const [actionAnchor, setActionAnchor] = useState(null);
   const [activeVendor, setActiveVendor] = useState(null);
@@ -419,27 +417,6 @@ const VendorList = () => {
   const closeMenu = () => {
     setActionAnchor(null);
     setActiveVendor(null);
-  };
-
-  const runBulkDelete = async () => {
-    if (!selectedIds.length) return;
-    setArchiveBulkPending(true);
-    try {
-      const result = await bulkArchiveEntities('vendor', selectedIds);
-      const parsed = parseBulkArchiveResult(result);
-      setSelectedIds([]);
-      setConfirmBulkDeleteOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['vendors-list'] });
-      if (parsed.hasPartialFailure) {
-        setUiError(parsed.message);
-      } else {
-        setUiError('');
-      }
-    } catch {
-      setUiError(tl('vendorList.failedBulk', 'Failed to archive vendors.'));
-    } finally {
-      setArchiveBulkPending(false);
-    }
   };
 
   const runBulkMarkInactive = () => {
@@ -810,7 +787,7 @@ const VendorList = () => {
               : tl('vendorList.bulk.delete', 'Archive Selected'),
             color: statusFilter === 'Archived' ? 'success' : 'warning',
             onClick: () => setConfirmBulkDeleteOpen(true),
-            disabled: selectedIds.length === 0 || archiveBulkPending,
+            disabled: selectedIds.length === 0,
           },
         ]}
       />
@@ -936,15 +913,11 @@ const VendorList = () => {
         entityIds={selectedIds}
         entityLabel="Vendor"
         entityCount={selectedIds.length}
-        onConfirmed={async () => {
-          if (statusFilter === 'Archived') {
-            setSelectedIds([]);
-            setConfirmBulkDeleteOpen(false);
-            queryClient.invalidateQueries({ queryKey: ['vendors-list'] });
-            setUiError('');
-            return;
-          }
-          await runBulkDelete();
+        onConfirmed={() => {
+          setSelectedIds([]);
+          setConfirmBulkDeleteOpen(false);
+          queryClient.invalidateQueries({ queryKey: ['vendors-list'] });
+          setUiError('');
         }}
       />
     </ListPageLayout>

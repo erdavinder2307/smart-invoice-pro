@@ -43,7 +43,7 @@ const SalesSummary = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const today = new Date();
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -66,9 +66,9 @@ const SalesSummary = () => {
     if (urlEnd) return urlEnd;
     if (urlRange) {
       const dr = getDateRange(urlRange);
-      return dr ? formatDateOnly(dr.end) : today.toISOString().split('T')[0];
+      return dr ? formatDateOnly(dr.end) : formatDateOnly(today);
     }
-    return today.toISOString().split('T')[0];
+    return formatDateOnly(today);
   });
 
   const userStr = localStorage.getItem('user');
@@ -135,8 +135,8 @@ const SalesSummary = () => {
             <Grid item xs={12} md={3}>
               <Button variant="outlined" fullWidth onClick={() => {
                 const now = new Date();
-                setStartDate(new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0]);
-                setEndDate(now.toISOString().split('T')[0]);
+                setStartDate(formatDateOnly(new Date(now.getFullYear(), 0, 1)));
+                setEndDate(formatDateOnly(now));
               }}>
                 This Year
               </Button>
@@ -203,7 +203,7 @@ const SalesSummary = () => {
                   <LineChart data={reportData.monthly_breakdown}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
-                    <YAxis />
+                    <YAxis width="auto" />
                     <RechartsTooltip formatter={(v) => fmt(v)} />
                     <Line type="monotone" dataKey="total" stroke="#3f51b5" strokeWidth={2} dot={{ r: 4 }} />
                   </LineChart>
@@ -224,7 +224,7 @@ const SalesSummary = () => {
                     <BarChart data={reportData.customer_summary.slice(0, 10)}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="customer_name" tick={{ fontSize: 11 }} />
-                      <YAxis />
+                      <YAxis width="auto" />
                       <RechartsTooltip formatter={(v) => fmt(v)} />
                       <Bar dataKey="total_amount" fill="#3f51b5" />
                     </BarChart>

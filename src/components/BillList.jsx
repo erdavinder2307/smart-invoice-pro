@@ -57,7 +57,7 @@ import {
   getBillsList,
   markBillAsPaid,
 } from "../services/billService";
-import { bulkArchiveEntities } from "../services/bulkArchiveService";
+import { bulkArchiveEntities, bulkArchiveErrorText, bulkArchiveProblem } from "../services/bulkArchiveService";
 
 const DATE_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -357,15 +357,9 @@ const BillList = () => {
       const result = await bulkArchiveEntities("bill", selectedIds);
       queryClient.invalidateQueries({ queryKey: ["bills-list"] });
       setSelectedIds([]);
-      if (Number(result?.failedCount || 0) > 0) {
-        setUiError(
-          `${result.successCount || 0} bills archived. ${result.failedCount || 0} could not be archived.`
-        );
-      } else {
-        setUiError("");
-      }
+      setUiError(bulkArchiveProblem(result));
     } catch (error) {
-      setUiError(error?.response?.data?.error || "Failed to archive selected bills.");
+      setUiError(bulkArchiveErrorText(error, "Failed to archive selected bills."));
     }
   };
 
@@ -578,7 +572,11 @@ const BillList = () => {
           <BillCard
             bill={bill}
             vendorName={bill.vendor_name || vendorMap.get(String(bill.vendor_id)) || "Unknown Vendor"}
-            onView={() => navigate(`/bills/${bill.id}`)}
+            onView={() => {
+              if (status !== "Archived") {
+                navigate(`/bills/${bill.id}`);
+              }
+            }}
             onEdit={() => {
               if (status !== "Archived") {
                 navigate(`/bills/edit/${bill.id}`);
@@ -599,12 +597,16 @@ const BillList = () => {
               key={bill.id}
               hover
               sx={{
-                cursor: "pointer",
+                cursor: status === "Archived" ? "default" : "pointer",
                 "& .MuiTableCell-root": {
                   py: 1.1,
                 },
               }}
-              onClick={() => navigate(`/bills/${bill.id}`)}
+              onClick={() => {
+                if (status !== "Archived") {
+                  navigate(`/bills/${bill.id}`);
+                }
+              }}
             >
               <TableCell sx={{ width: CHECKBOX_COLUMN_WIDTH, padding: "0 4px" }} onClick={(event) => event.stopPropagation()}>
                 <Checkbox
@@ -632,6 +634,7 @@ const BillList = () => {
                     startIcon={<VisibilityIcon fontSize="small" />}
                     onClick={() => navigate(`/bills/${bill.id}`)}
                     sx={{ textTransform: "none", fontWeight: 600 }}
+                    disabled={status === "Archived"}
                   >
                     View
                   </Button>

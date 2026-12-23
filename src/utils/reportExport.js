@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { balanceSheetLines } from './balanceSheetLines';
 
 // ─── Shared PDF setup ────────────────────────────────────────────────────────
 const createPdf = (title, subtitle) => {
@@ -29,6 +30,13 @@ const createPdf = (title, subtitle) => {
   return doc;
 };
 
+// The PDF's built-in font has no rupee sign, so the amounts carry the currency code.
+const money = (amount) => {
+  const value = Number(amount || 0);
+  const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `${value < 0 ? '-' : ''}INR ${Math.abs(value).toLocaleString('en-IN', digits)}`;
+};
+
 const savePdf = (doc, filename) => {
   doc.save(filename);
 };
@@ -52,11 +60,11 @@ export const exportProfitLossPDF = (data, startDate, endDate) => {
     startY: y + 2,
     head: [['Metric', 'Amount']],
     body: [
-      ['Total Revenue', `$${data.revenue.total.toLocaleString()}`],
-      ['Cost of Goods Sold (COGS)', `$${data.cost_of_goods_sold.total.toLocaleString()}`],
-      ['Gross Profit', `$${data.gross_profit.toLocaleString()}`],
-      ['Total Expenses', `$${data.expenses.total.toLocaleString()}`],
-      ['Net Profit', `$${data.net_profit.toLocaleString()}`],
+      ['Total Revenue', money(data.revenue.total)],
+      ['Cost of Goods Sold (COGS)', money(data.cost_of_goods_sold.total)],
+      ['Gross Profit', money(data.gross_profit)],
+      ['Total Expenses', money(data.expenses.total)],
+      ['Net Profit', money(data.net_profit)],
       ['Net Margin', `${data.net_margin?.toFixed(1) ?? 'N/A'}%`],
     ],
     headStyles: { fillColor: [63, 81, 181] },
@@ -68,7 +76,7 @@ export const exportProfitLossPDF = (data, startDate, endDate) => {
     autoTable(doc, {
       startY: doc.lastAutoTable.finalY + 8,
       head: [['Revenue by Category', 'Amount']],
-      body: Object.entries(data.revenue.by_category).map(([cat, amt]) => [cat, `$${amt.toLocaleString()}`]),
+      body: Object.entries(data.revenue.by_category).map(([cat, amt]) => [cat, money(amt)]),
       headStyles: { fillColor: [76, 175, 80] },
     });
   }
@@ -78,7 +86,7 @@ export const exportProfitLossPDF = (data, startDate, endDate) => {
     autoTable(doc, {
       startY: doc.lastAutoTable.finalY + 8,
       head: [['Expenses by Category', 'Amount']],
-      body: Object.entries(data.expenses.by_category).map(([cat, amt]) => [cat, `$${amt.toLocaleString()}`]),
+      body: Object.entries(data.expenses.by_category).map(([cat, amt]) => [cat, money(amt)]),
       headStyles: { fillColor: [244, 67, 54] },
     });
   }
@@ -134,11 +142,11 @@ export const exportARAgingPDF = (data, asOfDate) => {
       return [
         bucket === 'current' ? 'Current' : `${bucket} Days`,
         d.count,
-        `$${d.total.toLocaleString()}`,
+        money(d.total),
         `${pct}%`,
       ];
     }),
-    foot: [['Total', data.total_invoices, `$${data.total_outstanding.toLocaleString()}`, '100%']],
+    foot: [['Total', data.total_invoices, money(data.total_outstanding), '100%']],
     headStyles: { fillColor: [63, 81, 181] },
     footStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [245, 245, 245] },
@@ -151,7 +159,7 @@ export const exportARAgingPDF = (data, asOfDate) => {
       head: [['Customer', 'Outstanding Balance']],
       body: data.customer_summary.slice(0, 20).map(c => [
         c.customer_name,
-        `$${c.total_outstanding.toLocaleString()}`,
+        money(c.total_outstanding),
       ]),
       headStyles: { fillColor: [255, 152, 0] },
     });
@@ -228,11 +236,11 @@ export const exportAPAgingPDF = (data, asOfDate) => {
       return [
         bucket === 'current' ? 'Current' : `${bucket} Days`,
         d.count,
-        `$${d.total.toLocaleString()}`,
+        money(d.total),
         `${pct}%`,
       ];
     }),
-    foot: [['Total', data.total_bills, `$${data.total_outstanding.toLocaleString()}`, '100%']],
+    foot: [['Total', data.total_bills, money(data.total_outstanding), '100%']],
     headStyles: { fillColor: [244, 67, 54] },
     footStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [245, 245, 245] },
@@ -244,7 +252,7 @@ export const exportAPAgingPDF = (data, asOfDate) => {
       head: [['Vendor', 'Outstanding Balance']],
       body: data.vendor_summary.slice(0, 20).map(v => [
         v.vendor_name,
-        `$${v.total_outstanding.toLocaleString()}`,
+        money(v.total_outstanding),
       ]),
       headStyles: { fillColor: [255, 152, 0] },
     });
@@ -306,20 +314,19 @@ export const exportAPAgingExcel = (data, asOfDate) => {
 // ─── Balance Sheet ───────────────────────────────────────────────────────────
 export const exportBalanceSheetPDF = (data, asOfDate) => {
   const doc = createPdf('Balance Sheet', `As of: ${asOfDate}`);
+  const { assets, liabilities, note } = balanceSheetLines(data);
 
   autoTable(doc, {
     startY: 30,
     head: [['ASSETS', 'Amount']],
     body: [
-      ['Cash', `$${data.assets.cash.toLocaleString()}`],
-      ['Accounts Receivable', `$${data.assets.accounts_receivable.toLocaleString()}`],
-      ['Inventory', `$${data.assets.inventory.toLocaleString()}`],
-      ['Total Assets', `$${data.assets.total.toLocaleString()}`],
+      ...assets.map(({ label, amount }) => [label, money(amount)]),
+      ['Total Assets', money(data.assets.total)],
     ],
     headStyles: { fillColor: [33, 150, 243] },
     bodyStyles: {},
     didParseCell: (hookData) => {
-      if (hookData.row.index === 3) {
+      if (hookData.row.index === assets.length) {
         hookData.cell.styles.fontStyle = 'bold';
         hookData.cell.styles.fillColor = [227, 242, 253];
       }
@@ -330,12 +337,12 @@ export const exportBalanceSheetPDF = (data, asOfDate) => {
     startY: doc.lastAutoTable.finalY + 6,
     head: [['LIABILITIES', 'Amount']],
     body: [
-      ['Accounts Payable', `$${data.liabilities.accounts_payable.toLocaleString()}`],
-      ['Total Liabilities', `$${data.liabilities.total.toLocaleString()}`],
+      ...liabilities.map(({ label, amount }) => [label, money(amount)]),
+      ['Total Liabilities', money(data.liabilities.total)],
     ],
     headStyles: { fillColor: [255, 152, 0] },
     didParseCell: (hookData) => {
-      if (hookData.row.index === 1) {
+      if (hookData.row.index === liabilities.length) {
         hookData.cell.styles.fontStyle = 'bold';
         hookData.cell.styles.fillColor = [255, 243, 224];
       }
@@ -346,8 +353,8 @@ export const exportBalanceSheetPDF = (data, asOfDate) => {
     startY: doc.lastAutoTable.finalY + 6,
     head: [['EQUITY', 'Amount']],
     body: [
-      ['Retained Earnings', `$${data.equity.retained_earnings.toLocaleString()}`],
-      ['Total Equity', `$${data.equity.total.toLocaleString()}`],
+      ['Retained Earnings', money(data.equity.retained_earnings)],
+      ['Total Equity', money(data.equity.total)],
     ],
     headStyles: { fillColor: [76, 175, 80] },
     didParseCell: (hookData) => {
@@ -358,11 +365,18 @@ export const exportBalanceSheetPDF = (data, asOfDate) => {
     },
   });
 
+  if (note) {
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text(doc.splitTextToSize(note, 182), 14, doc.lastAutoTable.finalY + 8);
+  }
+
   savePdf(doc, `balance-sheet-${asOfDate}.pdf`);
 };
 
 export const exportBalanceSheetExcel = (data, asOfDate) => {
   const wb = XLSX.utils.book_new();
+  const { assets, liabilities, note } = balanceSheetLines(data);
 
   const rows = [
     ['Balance Sheet'],
@@ -370,18 +384,17 @@ export const exportBalanceSheetExcel = (data, asOfDate) => {
     [`Generated: ${new Date().toLocaleString()}`],
     [],
     ['ASSETS', ''],
-    ['Cash', data.assets.cash],
-    ['Accounts Receivable', data.assets.accounts_receivable],
-    ['Inventory', data.assets.inventory],
+    ...assets.map(({ label, amount }) => [label, amount]),
     ['Total Assets', data.assets.total],
     [],
     ['LIABILITIES', ''],
-    ['Accounts Payable', data.liabilities.accounts_payable],
+    ...liabilities.map(({ label, amount }) => [label, amount]),
     ['Total Liabilities', data.liabilities.total],
     [],
     ['EQUITY', ''],
     ['Retained Earnings', data.equity.retained_earnings],
     ['Total Equity', data.equity.total],
+    ...(note ? [[], [note]] : []),
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -397,10 +410,10 @@ export const exportCashFlowPDF = (data, startDate, endDate) => {
     startY: 30,
     head: [['Operating Activities', 'Amount']],
     body: [
-      ['Cash Received from Customers', `$${data.operating_activities.cash_received_from_customers.toLocaleString()}`],
-      ['Cash Paid for Expenses', `($${data.operating_activities.cash_paid_for_expenses.toLocaleString()})`],
-      ['Cash Paid to Suppliers', `($${data.operating_activities.cash_paid_to_suppliers.toLocaleString()})`],
-      ['Net Cash from Operating Activities', `$${data.operating_activities.net_cash_from_operating.toLocaleString()}`],
+      ['Cash Received from Customers', money(data.operating_activities.cash_received_from_customers)],
+      ['Cash Paid for Expenses', `(${money(Math.abs(data.operating_activities.cash_paid_for_expenses))})`],
+      ['Cash Paid to Suppliers', `(${money(Math.abs(data.operating_activities.cash_paid_to_suppliers))})`],
+      ['Net Cash from Operating Activities', money(data.operating_activities.net_cash_from_operating)],
     ],
     headStyles: { fillColor: [63, 81, 181] },
     didParseCell: (hookData) => {
@@ -424,8 +437,8 @@ export const exportCashFlowExcel = (data, startDate, endDate) => {
     [],
     ['Operating Activities', 'Amount'],
     ['Cash Received from Customers', data.operating_activities.cash_received_from_customers],
-    ['Cash Paid for Expenses', -data.operating_activities.cash_paid_for_expenses],
-    ['Cash Paid to Suppliers', -data.operating_activities.cash_paid_to_suppliers],
+    ['Cash Paid for Expenses', -Math.abs(data.operating_activities.cash_paid_for_expenses)],
+    ['Cash Paid to Suppliers', -Math.abs(data.operating_activities.cash_paid_to_suppliers)],
     ['Net Cash from Operating Activities', data.operating_activities.net_cash_from_operating],
   ];
 

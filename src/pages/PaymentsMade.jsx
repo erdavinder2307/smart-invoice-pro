@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import MainLayout from '../components/Layout/MainLayout';
 import axios from 'axios';
 import { createApiUrl } from '../config/api';
+import { formatDateOnly } from '../utils/dateRangeFilters';
 import {
   Box,
   Container,
@@ -50,13 +51,13 @@ const MODE_COLORS = {
 const PaymentsMade = () => {
   const navigate = useNavigate();
   const today = new Date();
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
   const [startDate, setStartDate] = useState(firstOfMonth);
-  const [endDate, setEndDate] = useState(today.toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(formatDateOnly(today));
 
   const userStr = localStorage.getItem('user');
   const userId = userStr ? JSON.parse(userStr).id : null;
@@ -114,8 +115,8 @@ const PaymentsMade = () => {
             <Grid item xs={12} md={3}>
               <Button variant="outlined" fullWidth onClick={() => {
                 const now = new Date();
-                setStartDate(new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0]);
-                setEndDate(now.toISOString().split('T')[0]);
+                setStartDate(formatDateOnly(new Date(now.getFullYear(), 0, 1)));
+                setEndDate(formatDateOnly(now));
               }}>
                 This Year
               </Button>
@@ -165,7 +166,7 @@ const PaymentsMade = () => {
 
             <Grid container spacing={3} sx={{ mb: 3 }}>
               {/* Daily trend */}
-              <Grid item xs={12} md={8}>
+              <Grid size={{ xs: 12, lg: 8 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>Daily Trend</Typography>
                   <Divider sx={{ mb: 2 }} />
@@ -174,7 +175,7 @@ const PaymentsMade = () => {
                       <LineChart data={reportData.daily_trend}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis />
+                        <YAxis width="auto" />
                         <RechartsTooltip formatter={(v) => fmt(v)} />
                         <Line type="monotone" dataKey="total" stroke="#F44336" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
@@ -186,7 +187,7 @@ const PaymentsMade = () => {
               </Grid>
 
               {/* By payment mode */}
-              <Grid item xs={12} md={4}>
+              <Grid size={{ xs: 12, lg: 4 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>By Payment Mode</Typography>
                   <Divider sx={{ mb: 2 }} />

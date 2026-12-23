@@ -17,7 +17,7 @@ const Cookies = () => {
     },
     {
       title: '2. Needed for the app to work',
-      paragraphs: ['These are always on, because the app cannot work without them:'],
+      paragraphs: ['These are part of how the app works and stay on:'],
       bullets: [
         'Sign-in: keeps you signed in until you sign out or your session ends.',
         'Your choices: for example language, menu layout, filters, table sorting and recent searches.',

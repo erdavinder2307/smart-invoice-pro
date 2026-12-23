@@ -92,7 +92,8 @@ const Privacy = () => {
       title: '9. How long we keep data',
       bullets: [
         'While your account is open, we keep your data so the service works.',
-        'You can delete your account at any time in the app (Profile → Delete My Account). Deletion starts at once and cannot be undone, so export what you need first. If you own the organisation, its records and files and the logins of the people in it are deleted too. Someone who also works in another organisation keeps their login and access there. If you are not the owner, only your own account is deleted.',
+        'You can delete your account at any time in the app (Profile → Delete My Account). Deletion starts at once and cannot be undone, so export what you need first. Your own login is always deleted, also if you work in another organisation.',
+        'If you own the organisation, its records and files and the logins of the other people in it are deleted too. Other people who also work in another organisation keep their login and access there. If you are not the owner, only your own account is deleted.',
         'If your account is closed in any other way, you have 30 days to export your data. We then delete it from the live service.',
         'Backups are deleted when they expire.',
         'We keep an activity log for security, also after an account is deleted. It shows who did what and when, with name, email address, IP address, browser and device type, and details of the records that were added, changed or deleted.',

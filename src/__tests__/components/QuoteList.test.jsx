@@ -125,4 +125,25 @@ describe("QuoteList", () => {
       expect(latestParams.status).toBe("Draft");
     });
   });
+
+  describe("archive selected", () => {
+    const archiveFirstQuote = async () => {
+      renderQuoteList();
+      await screen.findByText("QT-001");
+      fireEvent.click(screen.getAllByRole("checkbox")[1]);
+      fireEvent.click(await screen.findByRole("button", { name: "Archive Selected" }));
+    };
+
+    it("says what was done when some failed", async () => {
+      axios.post.mockResolvedValue({ data: { processedCount: 2, archivedCount: 2, deletedCount: 0, failedCount: 1 } });
+      await archiveFirstQuote();
+      expect(await screen.findByText(/0 deleted, 2 archived\. 1 failed\./)).toBeInTheDocument();
+    });
+
+    it("shows why the role may not do it", async () => {
+      axios.post.mockRejectedValue({ response: { status: 403, data: { error: "Forbidden — quotes.edit permission required" } } });
+      await archiveFirstQuote();
+      expect(await screen.findByText("Forbidden — quotes.edit permission required")).toBeInTheDocument();
+    });
+  });
 });

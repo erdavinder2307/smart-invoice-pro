@@ -307,7 +307,7 @@ const ProfitAndLoss = () => {
                     <BarChart data={summaryData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
-                      <YAxis />
+                      <YAxis width="auto" />
                       <RechartsTooltip />
                       <Bar dataKey="value" fill="#8884d8">
                         {summaryData.map((entry, index) => (

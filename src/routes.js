@@ -81,7 +81,6 @@ import Refund from './pages/Refund';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
 import Signup from './pages/Signup';
 import PageTracker from './components/PageTracker';
 import PublicLayout from './components/Layout/PublicLayout';
@@ -305,7 +304,6 @@ const AppRoutes = () => {
 
           {/* Authentication Pages */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
         </Route>
 
         {/* Super Admin Module — fully isolated */}

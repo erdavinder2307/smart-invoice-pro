@@ -34,6 +34,15 @@ export const bulkArchiveEntities = async (entityType, ids) => {
   return response.data;
 };
 
+/** What a list shows after a bulk archive: nothing when all went well, else what was done and what failed. */
+export const bulkArchiveProblem = (data) => {
+  const { hasPartialFailure, message } = parseBulkArchiveResult(data);
+  return hasPartialFailure ? message : "";
+};
+
+/** The reason the API gives, such as a role that may not do this. */
+export const bulkArchiveErrorText = (error, fallback) => error?.response?.data?.error || fallback;
+
 export const parseBulkArchiveResult = (data) => {
   const deletedCount = Number(data?.deletedCount ?? 0);
   const archivedCount = Number(data?.archivedCount ?? 0);

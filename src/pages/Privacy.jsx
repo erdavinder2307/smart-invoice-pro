@@ -95,7 +95,7 @@ const Privacy = () => {
         'You can delete your account at any time in the app (Profile → Delete My Account). Deletion starts at once and cannot be undone, so export what you need first. If you own the organisation, its records and files and the logins of the people in it are deleted too. Someone who also works in another organisation keeps their login and access there. If you are not the owner, only your own account is deleted.',
         'If your account is closed in any other way, you have 30 days to export your data. We then delete it from the live service.',
         'Backups are deleted when they expire.',
-        'We keep an activity log for security, also after an account is deleted. It shows who did what and when, with name, email address, IP address, browser and device type, and details of the records that were added or changed.',
+        'We keep an activity log for security, also after an account is deleted. It shows who did what and when, with name, email address, IP address, browser and device type, and details of the records that were added, changed or deleted.',
         'We keep the tax invoices we issued to you, and the payment records behind them, for as long as GST law requires (currently 72 months from the due date of the annual return for that year).',
         'Server and error logs are kept for a limited time and then deleted.',
       ],

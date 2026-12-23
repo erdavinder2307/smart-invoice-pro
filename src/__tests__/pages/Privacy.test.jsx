@@ -38,7 +38,6 @@ describe('Privacy', () => {
     expect(screen.getByText(/Microsoft Azure in the Central India region/)).toBeInTheDocument();
   });
 
-<<<<<<< ours
   it('explains that analytics is used only with cookie consent, with a way to change it', () => {
     localStorage.setItem('sb_analytics_consent', 'granted');
     renderPage();
@@ -46,12 +45,12 @@ describe('Privacy', () => {
     expect(screen.getByText(/We do not send your name or email in these events/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
     expect(localStorage.getItem('sb_analytics_consent')).toBeNull();
-=======
+  });
+
   it('says what is deleted with an account and what is kept', () => {
     renderPage();
     expect(screen.getByText(/logins of the people in it are deleted too/)).toBeInTheDocument();
     expect(screen.getByText(/keep an activity log for security, also after an account is deleted/)).toBeInTheDocument();
     expect(screen.getByText(/closed in any other way, you have 30 days/)).toBeInTheDocument();
->>>>>>> theirs
   });
 });

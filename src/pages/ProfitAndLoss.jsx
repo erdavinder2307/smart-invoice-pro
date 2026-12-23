@@ -6,6 +6,7 @@ import { createApiUrl } from '../config/api';
 import { formatDateOnly } from '../utils/dateRangeFilters';
 import { formatCurrency } from '../utils/intlFormatters';
 import { exportProfitLossPDF, exportProfitLossExcel } from '../utils/reportExport';
+import useFontLoadCount from '../hooks/useFontLoadCount';
 import {
   Box,
   Container,
@@ -52,6 +53,7 @@ import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 
 const ProfitAndLoss = () => {
   const navigate = useNavigate();
+  const fontLoads = useFontLoadCount();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
@@ -297,7 +299,7 @@ const ProfitAndLoss = () => {
 
             {/* Charts */}
             <Grid container spacing={3} sx={{ mb: 3 }}>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, lg: 6 }}>
                 <Paper sx={{ p: 3, height: 400 }}>
                   <Typography variant="h6" gutterBottom>
                     Financial Overview
@@ -307,7 +309,7 @@ const ProfitAndLoss = () => {
                     <BarChart data={summaryData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
-                      <YAxis width="auto" />
+                      <YAxis key={fontLoads} width="auto" />
                       <RechartsTooltip />
                       <Bar dataKey="value" fill="#8884d8">
                         {summaryData.map((entry, index) => (
@@ -319,7 +321,7 @@ const ProfitAndLoss = () => {
                 </Paper>
               </Grid>
 
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, lg: 6 }}>
                 <Paper sx={{ p: 3, height: 400 }}>
                   <Typography variant="h6" gutterBottom>
                     Expenses by Category

@@ -38,9 +38,11 @@ import {
 } from 'recharts';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { getDateRange, formatDateOnly } from '../utils/dateRangeFilters';
+import useFontLoadCount from '../hooks/useFontLoadCount';
 
 const SalesSummary = () => {
   const navigate = useNavigate();
+  const fontLoads = useFontLoadCount();
   const location = useLocation();
   const today = new Date();
   const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -203,7 +205,7 @@ const SalesSummary = () => {
                   <LineChart data={reportData.monthly_breakdown}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
-                    <YAxis width="auto" />
+                    <YAxis key={fontLoads} width="auto" />
                     <RechartsTooltip formatter={(v) => fmt(v)} />
                     <Line type="monotone" dataKey="total" stroke="#3f51b5" strokeWidth={2} dot={{ r: 4 }} />
                   </LineChart>
@@ -224,14 +226,14 @@ const SalesSummary = () => {
                     <BarChart data={reportData.customer_summary.slice(0, 10)}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="customer_name" tick={{ fontSize: 11 }} />
-                      <YAxis width="auto" />
+                      <YAxis key={fontLoads} width="auto" />
                       <RechartsTooltip formatter={(v) => fmt(v)} />
                       <Bar dataKey="total_amount" fill="#3f51b5" />
                     </BarChart>
                   </ResponsiveContainer>
 
-                  <TableContainer sx={{ mt: 2, overflowX: "hidden" }}>
-                    <Table size="small" sx={{ tableLayout: "fixed" }}>
+                  <TableContainer sx={{ mt: 2 }}>
+                    <Table size="small" sx={{ tableLayout: "fixed", minWidth: 840 }}>
                       <TableHead>
                         <TableRow>
                           <TableCell><strong>Customer</strong></TableCell>

@@ -6,6 +6,7 @@ import { createApiUrl } from '../config/api';
 import { formatDateOnly } from '../utils/dateRangeFilters';
 import { formatCurrency } from '../utils/intlFormatters';
 import { exportCashFlowPDF, exportCashFlowExcel } from '../utils/reportExport';
+import useFontLoadCount from '../hooks/useFontLoadCount';
 import {
   Box,
   Container,
@@ -51,6 +52,7 @@ import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 
 const CashFlow = () => {
   const navigate = useNavigate();
+  const fontLoads = useFontLoadCount();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
@@ -294,7 +296,7 @@ const CashFlow = () => {
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis width="auto" />
+                  <YAxis key={fontLoads} width="auto" />
                   <RechartsTooltip 
                     formatter={(value) => formatCurrency(value)}
                   />

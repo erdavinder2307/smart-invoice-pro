@@ -1,6 +1,6 @@
 import React from 'react';
 import axios from 'axios';
-import { renderWithProviders, screen } from '../../test-utils';
+import { act, renderWithProviders, screen } from '../../test-utils';
 import ProfitAndLoss from '../../pages/ProfitAndLoss';
 import ARAgingReport from '../../pages/ARAgingReport';
 import APAgingReport from '../../pages/APAgingReport';
@@ -10,17 +10,23 @@ import PaymentsMade from '../../pages/PaymentsMade';
 import PaymentsReceived from '../../pages/PaymentsReceived';
 
 const mockAxes = [];
+let mockAxisMounts = 0;
 
 jest.mock('axios');
 jest.mock('../../components/Layout/MainLayout', () => ({ __esModule: true, default: ({ children }) => <div>{children}</div> }));
 jest.mock('recharts', () => {
+  const { useEffect } = jest.requireActual('react');
   const Show = ({ children }) => <div>{children}</div>;
   const Nothing = () => null;
   return {
     ResponsiveContainer: Show, BarChart: Show, LineChart: Show, PieChart: Show,
     Bar: Nothing, Line: Nothing, Pie: Nothing, Cell: Nothing, XAxis: Nothing,
     CartesianGrid: Nothing, Tooltip: Nothing, Legend: Nothing,
-    YAxis: (props) => { mockAxes.push(props); return null; },
+    YAxis: (props) => {
+      mockAxes.push(props);
+      useEffect(() => { if (props.width === 'auto') mockAxisMounts += 1; }, [props.width]);
+      return null;
+    },
   };
 });
 
@@ -36,8 +42,7 @@ const payments = {
   mode_breakdown: [{ mode: 'UPI', total: 25000000 }], daily_trend: [{ date: '2026-06-01', total: 25000000 }],
 };
 
-// The default width of the axis has room for six digits only.
-it.each([
+const reports = [
   ['A/R Aging', <ARAgingReport />, aging, 'Aging Distribution'],
   ['A/P Aging', <APAgingReport />, aging, 'Aging Distribution'],
   ['Profit & Loss', <ProfitAndLoss />, {
@@ -57,7 +62,10 @@ it.each([
   }, 'Sales by Customer'],
   ['Payments Received', <PaymentsReceived />, payments, /Trend|Daily/],
   ['Payments Made', <PaymentsMade />, payments, /Trend|Daily/],
-])('%s: the amounts beside the chart get the room they need', async (_name, page, data, heading) => {
+];
+
+// The default width of the axis has room for six digits only.
+it.each(reports)('%s: the amounts beside the chart get the room they need', async (_name, page, data, heading) => {
   localStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
   mockAxes.length = 0;
   axios.get.mockResolvedValue({ data });
@@ -66,6 +74,22 @@ it.each([
   const amounts = mockAxes.filter((axis) => axis.type !== 'category');
   expect(amounts.length).toBeGreaterThan(0);
   amounts.forEach((axis) => expect(axis.width).toBe('auto'));
+});
+
+// The axis measures its numbers once, so a font that arrives later would cut them off.
+it.each(reports)('%s: the amounts are measured again when the web font arrives late', async (_name, page, data, heading) => {
+  localStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
+  Object.defineProperty(document, 'fonts', { value: new EventTarget(), configurable: true });
+  try {
+    axios.get.mockResolvedValue({ data });
+    renderWithProviders(page);
+    await screen.findAllByText(heading);
+    mockAxisMounts = 0;
+    act(() => { document.fonts.dispatchEvent(new Event('loadingdone')); });
+    expect(mockAxisMounts).toBeGreaterThan(0);
+  } finally {
+    delete document.fonts;
+  }
 });
 
 // The Grid of MUI 7 ignores `xs` and `md`: without `size` a chart is only as wide as its heading,
@@ -80,4 +104,14 @@ it.each([
   const trend = await screen.findByText('Daily Trend');
   expect(trend.closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-lg-8');
   expect(screen.getByText('By Payment Mode').closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-lg-4');
+});
+
+it('Profit & Loss: the two charts share the width of a wide page, and stack below 1200 px', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
+  axios.get.mockResolvedValue({ data: reports.find(([name]) => name === 'Profit & Loss')[2] });
+  renderWithProviders(<ProfitAndLoss />);
+  const overview = await screen.findByText('Financial Overview');
+  [overview, screen.getByText('Expenses by Category')].forEach((heading) => {
+    expect(heading.closest('.MuiGrid-root')).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-lg-6');
+  });
 });

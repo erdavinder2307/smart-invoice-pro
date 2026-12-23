@@ -38,6 +38,7 @@ import {
 } from 'recharts';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { getDateRange, formatDateOnly } from '../utils/dateRangeFilters';
+import useFontLoadCount from '../hooks/useFontLoadCount';
 
 const MODE_COLORS = {
   'Cash': '#4CAF50',
@@ -50,6 +51,7 @@ const MODE_COLORS = {
 
 const PaymentsReceived = () => {
   const navigate = useNavigate();
+  const fontLoads = useFontLoadCount();
   const location = useLocation();
   const today = new Date();
   const firstOfMonth = formatDateOnly(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -196,7 +198,7 @@ const PaymentsReceived = () => {
                       <LineChart data={reportData.daily_trend}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis width="auto" />
+                        <YAxis key={fontLoads} width="auto" />
                         <RechartsTooltip formatter={(v) => fmt(v)} />
                         <Line type="monotone" dataKey="total" stroke="#4CAF50" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
@@ -236,8 +238,8 @@ const PaymentsReceived = () => {
               {reportData.payments.length === 0 ? (
                 <Typography color="text.secondary">No payments in this period.</Typography>
               ) : (
-                <TableContainer sx={{ overflowX: "hidden" }}>
-                  <Table size="small" sx={{ tableLayout: "fixed" }}>
+                <TableContainer>
+                  <Table size="small" sx={{ tableLayout: "fixed", minWidth: 960 }}>
                     <TableHead>
                       <TableRow>
                         <TableCell><strong>Date</strong></TableCell>

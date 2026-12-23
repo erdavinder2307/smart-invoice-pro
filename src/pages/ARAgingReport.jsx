@@ -7,6 +7,7 @@ import { formatDateOnly } from '../utils/dateRangeFilters';
 import { overdueTotal } from '../utils/agingTotals';
 import { formatCurrency } from '../utils/intlFormatters';
 import { exportARAgingPDF, exportARAgingExcel } from '../utils/reportExport';
+import useFontLoadCount from '../hooks/useFontLoadCount';
 import {
   Box,
   Container,
@@ -56,6 +57,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 
 const ARAgingReport = () => {
   const navigate = useNavigate();
+  const fontLoads = useFontLoadCount();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
@@ -251,7 +253,7 @@ const ARAgingReport = () => {
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis width="auto" />
+                  <YAxis key={fontLoads} width="auto" />
                   <RechartsTooltip />
                   <Bar dataKey="value">
                     {chartData.map((entry, index) => (

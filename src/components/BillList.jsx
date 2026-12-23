@@ -57,7 +57,7 @@ import {
   getBillsList,
   markBillAsPaid,
 } from "../services/billService";
-import { bulkArchiveEntities } from "../services/bulkArchiveService";
+import { bulkArchiveEntities, bulkArchiveErrorText, bulkArchiveProblem } from "../services/bulkArchiveService";
 
 const DATE_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -357,15 +357,9 @@ const BillList = () => {
       const result = await bulkArchiveEntities("bill", selectedIds);
       queryClient.invalidateQueries({ queryKey: ["bills-list"] });
       setSelectedIds([]);
-      if (Number(result?.failedCount || 0) > 0) {
-        setUiError(
-          `${result.successCount || 0} bills archived. ${result.failedCount || 0} could not be archived.`
-        );
-      } else {
-        setUiError("");
-      }
+      setUiError(bulkArchiveProblem(result));
     } catch (error) {
-      setUiError(error?.response?.data?.error || "Failed to archive selected bills.");
+      setUiError(bulkArchiveErrorText(error, "Failed to archive selected bills."));
     }
   };
 

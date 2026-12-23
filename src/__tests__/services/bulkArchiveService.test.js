@@ -1,6 +1,8 @@
 import axios from "axios";
 import {
   bulkArchiveEntities,
+  bulkArchiveErrorText,
+  bulkArchiveProblem,
   parseBulkArchiveResult,
 } from "../../services/bulkArchiveService";
 
@@ -123,6 +125,22 @@ describe("bulkArchiveService", () => {
       expect(parsed.failedCount).toBe(0);
       expect(parsed.hasPartialFailure).toBe(false);
       expect(parsed.results).toEqual([]);
+    });
+  });
+
+  describe("what a list shows after a bulk archive", () => {
+    it("is nothing when all went well", () => {
+      expect(bulkArchiveProblem({ processedCount: 2, archivedCount: 2, failedCount: 0 })).toBe("");
+    });
+
+    it("counts what was archived when some failed", () => {
+      expect(bulkArchiveProblem({ processedCount: 2, archivedCount: 2, failedCount: 1 }))
+        .toBe("Processed 2 record(s): 0 deleted, 2 archived. 1 failed.");
+    });
+
+    it("is the reason of the API, else the text of the list", () => {
+      expect(bulkArchiveErrorText({ response: { data: { error: "Not allowed" } } }, "Failed.")).toBe("Not allowed");
+      expect(bulkArchiveErrorText(new Error("Network"), "Failed.")).toBe("Failed.");
     });
   });
 });

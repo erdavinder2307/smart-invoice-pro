@@ -68,7 +68,12 @@ import {
   getPurchaseOrdersList,
   sendPurchaseOrderEmail,
 } from "../services/purchaseOrderService";
-import { bulkArchiveEntities } from "../services/bulkArchiveService";
+import {
+  bulkArchiveEntities,
+  bulkArchiveErrorText,
+  bulkArchiveProblem,
+  parseBulkArchiveResult,
+} from "../services/bulkArchiveService";
 
 const DATE_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -247,16 +252,13 @@ const PurchaseOrderList = () => {
     onSuccess: (result) => {
       setSelectedIds([]);
       queryClient.invalidateQueries({ queryKey: ["purchase-orders-list"] });
-      if (Number(result?.failedCount || 0) > 0) {
-        setUiError(
-          `${result.successCount || 0} purchase orders archived. ${result.failedCount || 0} could not be archived.`
-        );
-      } else {
-        setUiError("");
+      const problem = bulkArchiveProblem(result);
+      setUiError(problem);
+      if (!problem) {
+        setToast({ open: true, message: parseBulkArchiveResult(result).message, severity: "success" });
       }
-      setToast({ open: true, message: "Archive action completed.", severity: "success" });
     },
-    onError: () => setUiError("Failed to archive selected purchase orders."),
+    onError: (error) => setUiError(bulkArchiveErrorText(error, "Failed to archive selected purchase orders.")),
   });
 
   const rows = useMemo(() => {

@@ -28,7 +28,7 @@ const HeroSection = () => {
       description="Manage invoices, payments, inventory, workflows, and financial operations from one connected platform."
       primaryAction={{
         label: 'Start Free',
-        onClick: () => navigate('/login'),
+        onClick: () => navigate('/signup'),
       }}
       secondaryAction={{
         label: 'Take Guided Tour',
@@ -39,7 +39,7 @@ const HeroSection = () => {
         startIcon: <PlayCircleOutline />,
         onClick: () => openInteractiveWorkspace('/'),
       }}
-      tags={['No credit card', 'Setup in 2 min', 'Cancel anytime']}
+      tags={['30-day free trial', 'No card needed']}
       titleSx={{ fontSize: { xs: '2.25rem', sm: '2.9rem', md: '3.8rem' }, letterSpacing: '-0.03em', lineHeight: 1.04 }}
       descriptionSx={{ fontSize: { xs: '1rem', md: '1.25rem' }, color: 'rgba(232,239,255,0.92)', maxWidth: 680 }}
       rightContent={(

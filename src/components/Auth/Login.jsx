@@ -9,27 +9,19 @@ import {
   Typography,
   Container,
   Grid,
-  Paper,
   Alert,
   FormControlLabel,
   Checkbox,
   InputAdornment,
   IconButton,
   Link,
-  CircularProgress,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText
+  CircularProgress
 } from "@mui/material";
 import {
   Visibility,
   VisibilityOff,
   Person,
   Lock,
-  Security,
-  CheckCircle,
-  Cancel,
   LoginOutlined,
   BugReport
 } from "@mui/icons-material";
@@ -38,7 +30,6 @@ import Header from '../Layout/Header';
 import Footer from '../Layout/Footer';
 import SeoHead from '../../seo/SeoHead';
 import { useAuth } from "../../context/AuthContext";
-import analyticsService from "../../services/analyticsService";
 
 // ── Dev-only autofill config (only active in NODE_ENV=development) ───────────
 // Passwords come only from the local, git-ignored .env; a role without one is not shown.
@@ -91,23 +82,13 @@ const DEV_USERS = IS_DEV
 
 
 const LoginPage = () => {
-  const { login, register, sessionExpired, isAuthenticated, loading: authLoading } = useAuth();
-  const [credentials, setCredentials] = useState({ username: "", password: "", confirmPassword: "" });
-  const [fieldErrors, setFieldErrors] = useState({ username: "", password: "", confirmPassword: "" });
+  const { login, sessionExpired, isAuthenticated, loading: authLoading } = useAuth();
+  const [credentials, setCredentials] = useState({ username: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [isSignup, setIsSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [passwordValidation, setPasswordValidation] = useState({
-    minLength: false,
-    hasUppercase: false,
-    hasLowercase: false,
-    hasNumber: false,
-    hasSpecialChar: false
-  });
   const navigate = useNavigate();
   const [activeDevRole, setActiveDevRole] = useState(null);
 
@@ -120,11 +101,9 @@ const LoginPage = () => {
 
   // ── Dev autofill handler ──────────────────────────────────────────────────
   const handleDevAutofill = useCallback((user) => {
-    setCredentials({ username: user.email, password: user.password, confirmPassword: '' });
-    setFieldErrors({ username: '', password: '', confirmPassword: '' });
+    setCredentials({ username: user.email, password: user.password });
+    setFieldErrors({ username: '', password: '' });
     setError('');
-    setSuccess('');
-    setIsSignup(false);
     setActiveDevRole(user.role);
   }, []);
 
@@ -132,58 +111,24 @@ const LoginPage = () => {
     const { name, value } = e.target;
     setCredentials({ ...credentials, [name]: value });
     setFieldErrors((prev) => ({ ...prev, [name]: "" }));
-
-    // Validate password in real-time during signup
-    if (name === 'password' && isSignup) {
-      validatePassword(value);
-    }
-  };
-
-  const validatePassword = (password) => {
-    setPasswordValidation({
-      minLength: password.length >= 8,
-      hasUppercase: /[A-Z]/.test(password),
-      hasLowercase: /[a-z]/.test(password),
-      hasNumber: /\d/.test(password),
-      hasSpecialChar: /[!@#$%^&*(),.?":{}|<>]/.test(password)
-    });
-  };
-
-  const isPasswordValid = () => {
-    return Object.values(passwordValidation).every(valid => valid);
   };
 
   const validateAuthForm = () => {
     const username = credentials.username.trim();
     const password = credentials.password;
-    const nextFieldErrors = { username: '', password: '', confirmPassword: '' };
+    const nextFieldErrors = { username: '', password: '' };
     let firstError = '';
 
     if (!username) {
       nextFieldErrors.username = 'Username is required.';
       firstError = firstError || nextFieldErrors.username;
-    } else if (!isSignup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) {
       nextFieldErrors.username = 'Enter a valid email address.';
       firstError = firstError || nextFieldErrors.username;
     }
     if (!password.trim()) {
       nextFieldErrors.password = 'Password is required.';
       firstError = firstError || nextFieldErrors.password;
-    }
-
-    if (isSignup) {
-      if (!isPasswordValid()) {
-        nextFieldErrors.password = 'Password does not meet the required criteria.';
-        firstError = firstError || nextFieldErrors.password;
-      }
-      if (!credentials.confirmPassword.trim()) {
-        nextFieldErrors.confirmPassword = 'Confirm password is required.';
-        firstError = firstError || nextFieldErrors.confirmPassword;
-      }
-      if (password !== credentials.confirmPassword) {
-        nextFieldErrors.confirmPassword = 'Passwords do not match.';
-        firstError = firstError || nextFieldErrors.confirmPassword;
-      }
     }
 
     return {
@@ -195,7 +140,6 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
     const validation = validateAuthForm();
     setFieldErrors(validation.fieldErrors);
     if (validation.message) {
@@ -206,36 +150,13 @@ const LoginPage = () => {
     setLoading(true);
 
     try {
-      if (isSignup) {
-        // Only send username and password to the API
-        const username = credentials.username.trim();
-        const { password } = credentials;
-        await register({ username, password });
-        // Track signup event
-        analyticsService.trackSignup(username);
-        setSuccess("Account created successfully! You can now sign in.");
-        setIsSignup(false);
-        setCredentials({ username: "", password: "", confirmPassword: "" });
-        setPasswordValidation({
-          minLength: false,
-          hasUppercase: false,
-          hasLowercase: false,
-          hasNumber: false,
-          hasSpecialChar: false
-        });
-      } else {
-        await login({
-          username: credentials.username.trim(),
-          password: credentials.password
-        });
-        navigate("/dashboard");
-      }
+      await login({
+        username: credentials.username.trim(),
+        password: credentials.password
+      });
+      navigate("/dashboard");
     } catch (err) {
-      if (isSignup) {
-        setError("Registration failed. Username might already exist.");
-      } else {
-        setError("Invalid username or password");
-      }
+      setError("Invalid username or password");
     }
     setLoading(false);
   };
@@ -263,8 +184,8 @@ const LoginPage = () => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <SeoHead
-        title={isSignup ? "Sign Up for Invoice Management | Solidev Books" : "Sign In to Invoice Management | Solidev Books"}
-        description={isSignup ? "Create a free Solidev Books account to start managing your invoices, payments, and financial operations." : "Sign in to your Solidev Books account to access your invoicing and financial management dashboard."}
+        title="Sign In to Invoice Management | Solidev Books"
+        description="Sign in to your Solidev Books account to access your invoicing and financial management dashboard."
         canonicalPath="/login"
         robots="noindex,follow"
       />
@@ -349,13 +270,10 @@ const LoginPage = () => {
                           <LoginOutlined sx={{ fontSize: 40, color: 'white' }} />
                         </Box>
                         <Typography variant="h4" fontWeight={700} color="primary.main" gutterBottom>
-                          {isSignup ? 'Create Account' : 'Welcome Back'}
+                          Welcome Back
                         </Typography>
                         <Typography variant="body1" color="text.secondary">
-                          {isSignup
-                            ? 'Start your professional bookkeeping journey'
-                            : 'Sign in to access your dashboard'
-                          }
+                          Sign in to access your dashboard
                         </Typography>
                       </Box>
                     </motion.div>
@@ -383,18 +301,6 @@ const LoginPage = () => {
                         >
                           <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
                             {error}
-                          </Alert>
-                        </motion.div>
-                      )}
-                      {success && (
-                        <motion.div
-                          key="login-success"
-                          initial={{ opacity: 0, y: -8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                        >
-                          <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>
-                            {success}
                           </Alert>
                         </motion.div>
                       )}
@@ -453,110 +359,36 @@ const LoginPage = () => {
                             </InputAdornment>
                           ),
                         }}
-                        sx={{ mb: isSignup ? 1 : 2 }}
+                        sx={{ mb: 2 }}
                       />
 
-                      {/* Confirm Password Field - Only for signup */}
-                      {isSignup && (
-                        <TextField
-                          fullWidth
-                          label="Confirm Password"
-                          name="confirmPassword"
-                          type={showConfirmPassword ? 'text' : 'password'}
-                          value={credentials.confirmPassword}
-                          onChange={handleChange}
-                          error={Boolean(fieldErrors.confirmPassword)}
-                          helperText={fieldErrors.confirmPassword || ' '}
-                          variant="outlined"
-                          margin="normal"
-                          InputProps={{
-                            startAdornment: (
-                              <InputAdornment position="start">
-                                <Security color="action" />
-                              </InputAdornment>
-                            ),
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                <IconButton
-                                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                  edge="end"
-                                >
-                                  {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                                </IconButton>
-                              </InputAdornment>
-                            ),
-                          }}
-                          sx={{ mb: 2 }}
-                        />
-                      )}
-
-                      {/* Password Requirements - Only for signup when password is entered */}
-                      {isSignup && credentials.password && (
-                        <Paper
-                          variant="outlined"
-                          sx={{ p: 2, mb: 3, bgcolor: 'grey.50', borderRadius: 2 }}
-                        >
-                          <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                            Password Requirements:
-                          </Typography>
-                          <List dense sx={{ py: 0 }}>
-                            {[
-                              { key: 'minLength', text: 'At least 8 characters' },
-                              { key: 'hasUppercase', text: 'One uppercase letter' },
-                              { key: 'hasLowercase', text: 'One lowercase letter' },
-                              { key: 'hasNumber', text: 'One number' },
-                              { key: 'hasSpecialChar', text: 'One special character' }
-                            ].map(({ key, text }) => (
-                              <ListItem key={key} sx={{ py: 0, px: 0 }}>
-                                <ListItemIcon sx={{ minWidth: 36 }}>
-                                  {passwordValidation[key] ? (
-                                    <CheckCircle color="success" sx={{ fontSize: 18 }} />
-                                  ) : (
-                                    <Cancel color="error" sx={{ fontSize: 18 }} />
-                                  )}
-                                </ListItemIcon>
-                                <ListItemText
-                                  primary={text}
-                                  primaryTypographyProps={{
-                                    variant: 'body2',
-                                    color: passwordValidation[key] ? 'success.main' : 'error.main'
-                                  }}
-                                />
-                              </ListItem>
-                            ))}
-                          </List>
-                        </Paper>
-                      )}
-
-                      {/* Remember Me & Forgot Password - Only for login */}
-                      {!isSignup && (
-                        <motion.div variants={fadeInUp}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={rememberMe}
-                                  onChange={(e) => setRememberMe(e.target.checked)}
-                                  color="primary"
-                                />
-                              }
-                              label="Remember me"
-                            />
-                            <Link
-                              component="button"
-                              type="button"
-                              variant="body2"
-                              onClick={() => console.log('Forgot password clicked')}
-                              sx={{ textDecoration: 'none' }}
-                            >
-                              Forgot Password?
-                            </Link>
-                          </Box>
-                        </motion.div>
-                      )}
+                      {/* Remember Me & Forgot Password */}
+                      <motion.div variants={fadeInUp}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                                color="primary"
+                              />
+                            }
+                            label="Remember me"
+                          />
+                          <Link
+                            component="button"
+                            type="button"
+                            variant="body2"
+                            onClick={() => console.log('Forgot password clicked')}
+                            sx={{ textDecoration: 'none' }}
+                          >
+                            Forgot Password?
+                          </Link>
+                        </Box>
+                      </motion.div>
 
                       {/* ── Dev RBAC Autofill Panel (development only) ── */}
-                      {IS_DEV && !isSignup && DEV_USERS.length > 0 && (
+                      {IS_DEV && DEV_USERS.length > 0 && (
                         <Box
                           sx={{
                             mb: 3,
@@ -651,7 +483,7 @@ const LoginPage = () => {
                           }}
                           startIcon={loading && <CircularProgress size={20} color="inherit" />}
                         >
-                          {loading ? 'Please wait...' : (isSignup ? 'Create Account' : 'Sign In')}
+                          {loading ? 'Please wait...' : 'Sign In'}
                         </Button>
                       </motion.div>
 
@@ -685,7 +517,7 @@ const LoginPage = () => {
                         </Button>
                       </motion.div>
 
-                      {/* Toggle Sign up / Sign in */}
+                      {/* Sign up */}
                       <motion.div variants={fadeInUp}>
                         <Button
                           component={motion.button}
@@ -694,19 +526,7 @@ const LoginPage = () => {
                           fullWidth
                           variant="text"
                           size="large"
-                          onClick={() => {
-                            setIsSignup(!isSignup);
-                            setError("");
-                            setSuccess("");
-                            setCredentials({ username: "", password: "", confirmPassword: "" });
-                            setPasswordValidation({
-                              minLength: false,
-                              hasUppercase: false,
-                              hasLowercase: false,
-                              hasNumber: false,
-                              hasSpecialChar: false
-                            });
-                          }}
+                          onClick={() => navigate('/signup')}
                           sx={{
                             py: 1.5,
                             borderRadius: 2,
@@ -719,7 +539,7 @@ const LoginPage = () => {
                             }
                           }}
                         >
-                          {isSignup ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
+                          Don&apos;t have an account? Sign Up
                         </Button>
                       </motion.div>
                     </Box>

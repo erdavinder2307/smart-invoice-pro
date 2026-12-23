@@ -6,9 +6,9 @@ import SeoHead from '../../seo/SeoHead';
 
 export const LEGAL_LAST_UPDATED = '11 October 2026';
 
-// Shared layout for /terms, /privacy and /refund. Each section is { title, paragraphs?, bullets?, after? };
+// Shared layout for /terms, /privacy, /refund and /cookies. Each section is { title, paragraphs?, bullets?, after? };
 // paragraphs and bullets may hold strings or JSX (for links).
-const LegalPage = ({ title, seoTitle, seoDescription, canonicalPath, intro, sections }) => (
+const LegalPage = ({ title, seoTitle, seoDescription, canonicalPath, intro, sections, lastUpdated = LEGAL_LAST_UPDATED }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
     <SeoHead title={seoTitle} description={seoDescription} canonicalPath={canonicalPath} />
     <Header />
@@ -22,7 +22,7 @@ const LegalPage = ({ title, seoTitle, seoDescription, canonicalPath, intro, sect
         >
           {title}
         </Typography>
-        <Typography sx={{ color: '#64748B', mb: 4 }}>Last updated: {LEGAL_LAST_UPDATED}</Typography>
+        <Typography sx={{ color: '#64748B', mb: 4 }}>Last updated: {lastUpdated}</Typography>
         {intro && (
           <Typography paragraph sx={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.7, mb: 4 }}>
             {intro}

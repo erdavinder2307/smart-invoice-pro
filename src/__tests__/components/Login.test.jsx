@@ -10,13 +10,6 @@ import { useAuth } from '../../context/AuthContext';
 // Mock Header and Footer to avoid their complex rendering (useMediaQuery, etc.)
 jest.mock('../../components/Layout/Header', () => () => <div data-testid="mock-header" />);
 jest.mock('../../components/Layout/Footer', () => () => <div data-testid="mock-footer" />);
-jest.mock('../../services/analyticsService', () => ({
-  __esModule: true,
-  default: {
-    trackSignup: jest.fn(),
-    trackLogin: jest.fn(),
-  },
-}));
 
 // react-router-dom navigation mock
 const mockNavigate = jest.fn();
@@ -73,30 +66,11 @@ describe('LoginPage', () => {
     expect(getPasswordInput()).toBeInTheDocument();
   });
 
-  it('toggles to signup form', () => {
+  it('sends visitors without an account to the sign-up page', () => {
     renderWithProviders(<LoginPage />);
-    const signupBtn = screen.getByRole('button', { name: /sign up/i });
-    fireEvent.click(signupBtn);
-    expect(screen.getByRole('heading', { name: 'Create Account' })).toBeInTheDocument();
-  });
-
-  it('shows validation error on signup with weak password', async () => {
-    renderWithProviders(<LoginPage />);
-    // Switch to signup
-    const signupBtn = screen.getByRole('button', { name: /sign up/i });
-    fireEvent.click(signupBtn);
-
-    // Fill weak password
-    fireEvent.change(getUsernameInput(), { target: { value: 'testuser' } });
-    fireEvent.change(getPasswordInput(), { target: { value: 'weak' } });
-
-    // Submit via form
-    const form = document.querySelector('form');
-    await act(async () => { fireEvent.submit(form); });
-
-    await waitFor(() => {
-      expect(screen.getAllByText(/password does not meet/i).length).toBeGreaterThan(0);
-    });
+    fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
+    expect(mockNavigate).toHaveBeenCalledWith('/signup');
+    expect(document.querySelector('input[name="confirmPassword"]')).toBeNull();
   });
 
   it('calls login on form submit', async () => {
@@ -217,29 +191,6 @@ describe('LoginPage', () => {
     });
   });
 
-  it('shows registration failure message', async () => {
-    const mockRegister = jest.fn().mockRejectedValue(new Error('duplicate'));
-
-    renderWithProviders(<LoginPage />, {
-      authValue: { ...guestAuth, register: mockRegister },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
-
-    fireEvent.change(getUsernameInput(), { target: { value: 'newuser@example.com' } });
-    fireEvent.change(getPasswordInput(), { target: { value: 'Pass123!' } });
-    fireEvent.change(document.querySelector('input[name="confirmPassword"]'), {
-      target: { value: 'Pass123!' },
-    });
-
-    await act(async () => {
-      fireEvent.submit(document.querySelector('form'));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText(/registration failed/i)).toBeInTheDocument();
-    });
-  });
-
   it('toggles remember me checkbox', () => {
     renderWithProviders(<LoginPage />, { authValue: guestAuth });
 
@@ -247,32 +198,5 @@ describe('LoginPage', () => {
     expect(remember).not.toBeChecked();
     fireEvent.click(remember);
     expect(remember).toBeChecked();
-  });
-
-  it('completes signup successfully', async () => {
-    const mockRegister = jest.fn().mockResolvedValue({ message: 'ok' });
-
-    renderWithProviders(<LoginPage />, {
-      authValue: { ...guestAuth, register: mockRegister },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
-
-    fireEvent.change(getUsernameInput(), { target: { value: 'newuser@example.com' } });
-    fireEvent.change(getPasswordInput(), { target: { value: 'Pass123!' } });
-    fireEvent.change(document.querySelector('input[name="confirmPassword"]'), {
-      target: { value: 'Pass123!' },
-    });
-
-    await act(async () => {
-      fireEvent.submit(document.querySelector('form'));
-    });
-
-    await waitFor(() => {
-      expect(mockRegister).toHaveBeenCalledWith({
-        username: 'newuser@example.com',
-        password: 'Pass123!',
-      });
-      expect(screen.getByText(/account created successfully/i)).toBeInTheDocument();
-    });
   });
 });

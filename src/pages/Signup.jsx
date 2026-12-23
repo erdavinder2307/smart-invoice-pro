@@ -19,11 +19,12 @@ import {
   CircularProgress
 } from '@mui/material';
 import {
+  Business,
   Person,
   Lock,
   Email,
   CheckCircle,
-  Cancel,
+  RadioButtonUnchecked,
   Visibility,
   VisibilityOff,
   AppRegistration
@@ -36,9 +37,34 @@ import SeoHead from '../seo/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import analyticsService from '../services/analyticsService';
 
+const PASSWORD_RULES = [
+  { key: 'minLength', text: 'At least 8 characters', test: (value) => value.length >= 8 },
+  { key: 'hasUppercase', text: 'One uppercase letter (A-Z)', test: (value) => /[A-Z]/.test(value) },
+  { key: 'hasLowercase', text: 'One lowercase letter (a-z)', test: (value) => /[a-z]/.test(value) },
+  { key: 'hasNumber', text: 'One number (0-9)', test: (value) => /\d/.test(value) },
+  { key: 'hasSpecialChar', text: 'One special character (!@#$%^&*)', test: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) }
+];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const getFieldErrors = ({ organizationName, username, email, password, confirmPassword }) => {
+  const errors = {};
+  if (!organizationName.trim()) errors.organizationName = 'Enter your business name';
+  if (!username.trim()) errors.username = 'Enter a username';
+  if (!email.trim()) errors.email = 'Enter your work email';
+  else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Enter a valid email address';
+  if (!PASSWORD_RULES.every((rule) => rule.test(password))) errors.password = 'Password does not meet the rules below';
+  if (!confirmPassword) errors.confirmPassword = 'Enter the password again';
+  else if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match';
+  return errors;
+};
+
+const ALL_TOUCHED = { organizationName: true, username: true, email: true, password: true, confirmPassword: true };
+
 const SignupPage = () => {
   const { register } = useAuth();
   const [formData, setFormData] = useState({
+    organizationName: '',
     username: '',
     email: '',
     password: '',
@@ -49,13 +75,8 @@ const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [passwordValidation, setPasswordValidation] = useState({
-    minLength: false,
-    hasUppercase: false,
-    hasLowercase: false,
-    hasNumber: false,
-    hasSpecialChar: false
-  });
+  // A field shows its error only after the visitor has left it, or tried to submit.
+  const [touched, setTouched] = useState({});
   const navigate = useNavigate();
 
   // Redirect if already logged in
@@ -68,55 +89,30 @@ const SignupPage = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-
-    if (name === 'password') {
-      validatePassword(value);
-    }
   };
 
-  const validatePassword = (password) => {
-    setPasswordValidation({
-      minLength: password.length >= 8,
-      hasUppercase: /[A-Z]/.test(password),
-      hasLowercase: /[a-z]/.test(password),
-      hasNumber: /\d/.test(password),
-      hasSpecialChar: /[!@#$%^&*(),.?":{}|<>]/.test(password)
-    });
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    setTouched((current) => ({ ...current, [name]: true }));
   };
 
-  const isPasswordValid = () => {
-    return Object.values(passwordValidation).every(valid => valid);
-  };
+  const errors = getFieldErrors(formData);
+  const fieldProps = (name) => ({
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    error: Boolean(touched[name] && errors[name]),
+    helperText: (touched[name] && errors[name]) || ''
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     analyticsService.trackSignUpStarted();
     setError('');
 
-    // Validation
-    if (!formData.username.trim()) {
-      setError('Please enter a username');
-      return;
-    }
-
-    if (!formData.email.trim()) {
-      setError('Please enter an email address');
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Please enter a valid email address');
-      return;
-    }
-
-    if (!isPasswordValid()) {
-      setError('Password does not meet the required criteria');
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+    if (Object.keys(errors).length > 0) {
+      setTouched(ALL_TOUCHED);
       return;
     }
 
@@ -125,8 +121,10 @@ const SignupPage = () => {
     try {
       await register({
         username: formData.username,
+        email: formData.email.trim(),
         password: formData.password,
-        policy_version: LEGAL_LAST_UPDATED
+        policy_version: LEGAL_LAST_UPDATED,
+        organization_name: formData.organizationName.trim()
       });
       // Track signup event
       analyticsService.trackSignup(formData.username);
@@ -370,15 +368,43 @@ const SignupPage = () => {
                   </motion.div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
+                  {/* Business name */}
+                  <motion.div variants={fadeInUp}>
+                    <TextField
+                      fullWidth
+                      label="Business name"
+                      {...fieldProps('organizationName')}
+                      variant="outlined"
+                      margin="normal"
+                      disabled={loading}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Business sx={{ color: 'text.secondary' }} />
+                          </InputAdornment>
+                        ),
+                      }}
+                      sx={{
+                        mb: 2,
+                        '& .MuiOutlinedInput-root': {
+                          '& fieldset': {
+                            borderColor: 'rgba(0, 0, 0, 0.23)',
+                          },
+                          '&:hover fieldset': {
+                            borderColor: 'rgba(0, 0, 0, 0.4)',
+                          },
+                        },
+                      }}
+                    />
+                  </motion.div>
+
                   {/* Username */}
                   <motion.div variants={fadeInUp}>
                     <TextField
                       fullWidth
                       label="Username"
-                      name="username"
-                      value={formData.username}
-                      onChange={handleChange}
+                      {...fieldProps('username')}
                       variant="outlined"
                       margin="normal"
                       disabled={loading}
@@ -408,10 +434,8 @@ const SignupPage = () => {
                     <TextField
                       fullWidth
                       type="email"
-                      label="Email Address"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
+                      label="Work email"
+                      {...fieldProps('email')}
                       variant="outlined"
                       margin="normal"
                       disabled={loading}
@@ -442,9 +466,7 @@ const SignupPage = () => {
                       fullWidth
                       type={showPassword ? 'text' : 'password'}
                       label="Password"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleChange}
+                      {...fieldProps('password')}
                       variant="outlined"
                       margin="normal"
                       disabled={loading}
@@ -480,68 +502,28 @@ const SignupPage = () => {
                     />
                   </motion.div>
 
-                  {/* Password Strength Indicator */}
-                  {formData.password && (
-                    <motion.div variants={fadeInUp}>
-                      <Box sx={{ mb: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 1, border: '1px solid #e0e0e0' }}>
-                        <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600, color: '#0f172a' }}>
-                          Password Requirements:
-                        </Typography>
-                        <List sx={{ py: 0 }}>
-                          <ListItem sx={{ py: 0.5, px: 0 }}>
+                  {/* Password rules: shown from the start, ticked while typing */}
+                  <motion.div variants={fadeInUp}>
+                    <Box sx={{ mb: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 1, border: '1px solid #e0e0e0' }}>
+                      <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600, color: '#0f172a' }}>
+                        Your password needs:
+                      </Typography>
+                      <List sx={{ py: 0 }}>
+                        {PASSWORD_RULES.map(({ key, text, test }) => (
+                          <ListItem key={key} sx={{ py: 0.5, px: 0 }}>
                             <ListItemIcon sx={{ minWidth: 32 }}>
-                              {passwordValidation.minLength ? (
-                                <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
+                              {test(formData.password) ? (
+                                <CheckCircle titleAccess="Done" sx={{ fontSize: 18, color: '#10B981' }} />
                               ) : (
-                                <Cancel sx={{ fontSize: 18, color: '#DC2626', opacity: 0.5 }} />
+                                <RadioButtonUnchecked titleAccess="Not yet" sx={{ fontSize: 18, color: '#64748B' }} />
                               )}
                             </ListItemIcon>
-                            <ListItemText primary="At least 8 characters" sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem' } }} />
+                            <ListItemText primary={text} sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem', color: '#0f172a' } }} />
                           </ListItem>
-                          <ListItem sx={{ py: 0.5, px: 0 }}>
-                            <ListItemIcon sx={{ minWidth: 32 }}>
-                              {passwordValidation.hasUppercase ? (
-                                <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
-                              ) : (
-                                <Cancel sx={{ fontSize: 18, color: '#DC2626', opacity: 0.5 }} />
-                              )}
-                            </ListItemIcon>
-                            <ListItemText primary="One uppercase letter (A-Z)" sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem' } }} />
-                          </ListItem>
-                          <ListItem sx={{ py: 0.5, px: 0 }}>
-                            <ListItemIcon sx={{ minWidth: 32 }}>
-                              {passwordValidation.hasLowercase ? (
-                                <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
-                              ) : (
-                                <Cancel sx={{ fontSize: 18, color: '#DC2626', opacity: 0.5 }} />
-                              )}
-                            </ListItemIcon>
-                            <ListItemText primary="One lowercase letter (a-z)" sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem' } }} />
-                          </ListItem>
-                          <ListItem sx={{ py: 0.5, px: 0 }}>
-                            <ListItemIcon sx={{ minWidth: 32 }}>
-                              {passwordValidation.hasNumber ? (
-                                <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
-                              ) : (
-                                <Cancel sx={{ fontSize: 18, color: '#DC2626', opacity: 0.5 }} />
-                              )}
-                            </ListItemIcon>
-                            <ListItemText primary="One number (0-9)" sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem' } }} />
-                          </ListItem>
-                          <ListItem sx={{ py: 0.5, px: 0 }}>
-                            <ListItemIcon sx={{ minWidth: 32 }}>
-                              {passwordValidation.hasSpecialChar ? (
-                                <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
-                              ) : (
-                                <Cancel sx={{ fontSize: 18, color: '#DC2626', opacity: 0.5 }} />
-                              )}
-                            </ListItemIcon>
-                            <ListItemText primary="One special character (!@#$%^&*)" sx={{ '& .MuiListItemText-primary': { fontSize: '0.85rem' } }} />
-                          </ListItem>
-                        </List>
-                      </Box>
-                    </motion.div>
-                  )}
+                        ))}
+                      </List>
+                    </Box>
+                  </motion.div>
 
                   {/* Confirm Password */}
                   <motion.div variants={fadeInUp}>
@@ -549,9 +531,7 @@ const SignupPage = () => {
                       fullWidth
                       type={showConfirmPassword ? 'text' : 'password'}
                       label="Confirm Password"
-                      name="confirmPassword"
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
+                      {...fieldProps('confirmPassword')}
                       variant="outlined"
                       margin="normal"
                       disabled={loading}
@@ -609,7 +589,7 @@ const SignupPage = () => {
                       variant="contained"
                       size="large"
                       type="submit"
-                      disabled={loading || !isPasswordValid()}
+                      disabled={loading}
                       sx={{
                         mb: 2,
                         bgcolor: 'primary.main',

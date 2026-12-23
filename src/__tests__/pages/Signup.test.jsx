@@ -42,17 +42,53 @@ describe('Signup', () => {
     expect(privacy).toHaveAttribute('target', '_blank');
   });
 
-  it('sends the version of the pages the user agreed to', async () => {
+  const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('sends the business name, the email and the version of the pages the user agreed to', async () => {
     renderPage();
-    const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fill('Business name', ' Example Traders ');
     fill('Username', 'owner1');
-    fill('Email Address', 'owner1@example.com');
+    fill('Work email', ' owner1@example.com ');
     fill('Password', 'Example@1234');
     fill('Confirm Password', 'Example@1234');
     fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
 
     await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
-    expect(register).toHaveBeenCalledWith(expect.objectContaining({ policy_version: LEGAL_LAST_UPDATED }));
+    expect(register).toHaveBeenCalledWith({
+      username: 'owner1',
+      email: 'owner1@example.com',
+      password: 'Example@1234',
+      policy_version: LEGAL_LAST_UPDATED,
+      organization_name: 'Example Traders'
+    });
     expect(await screen.findByText('Account Created!')).toBeInTheDocument();
+  });
+
+  it('lists the password rules before anything is typed and ticks them while typing', () => {
+    renderPage();
+    expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
+    expect(screen.getAllByTitle('Not yet')).toHaveLength(5);
+    fill('Password', 'Example@1');
+    expect(screen.getAllByTitle('Done')).toHaveLength(5);
+  });
+
+  it('shows a field error only after the visitor leaves that field', () => {
+    renderPage();
+    fill('Work email', 'owner');
+    expect(screen.queryByText('Enter a valid email address')).not.toBeInTheDocument();
+    fireEvent.blur(screen.getByLabelText('Work email'));
+    expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
+    expect(screen.queryByText('Enter your business name')).not.toBeInTheDocument();
+  });
+
+  it('shows every missing field and sends nothing when an empty form is submitted', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
+    expect(screen.getByText('Enter your business name')).toBeInTheDocument();
+    expect(screen.getByText('Enter a username')).toBeInTheDocument();
+    expect(screen.getByText('Enter your work email')).toBeInTheDocument();
+    expect(screen.getByText('Password does not meet the rules below')).toBeInTheDocument();
+    expect(screen.getByText('Enter the password again')).toBeInTheDocument();
+    expect(register).not.toHaveBeenCalled();
   });
 });

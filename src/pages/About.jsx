@@ -234,7 +234,7 @@ const About = () => {
         badgeLabel="Financial Workflow Platform"
         title="Building the Future of Financial Operations"
         description="Solidev Books helps businesses manage workflows, invoices, payments, inventory, and financial operations from one connected platform."
-        primaryAction={{ label: 'Start Free', onClick: () => navigate('/login') }}
+        primaryAction={{ label: 'Start Free', onClick: () => navigate('/signup') }}
         secondaryAction={{ label: 'Explore Platform', onClick: () => navigate('/features') }}
         tags={['Quote to Cash', 'Automation', 'Operational visibility', 'Connected workflows']}
         titleSx={{ fontSize: { xs: '2.2rem', sm: '2.7rem', md: '3.4rem' }, lineHeight: 1.08 }}
@@ -1044,7 +1044,7 @@ const About = () => {
               <Button
                 variant="contained"
                 endIcon={<ArrowForward />}
-                onClick={() => navigate('/login')}
+                onClick={() => navigate('/signup')}
                 sx={{ px: 3.1, py: 1.2, borderRadius: '12px', fontWeight: 700 }}
               >
                 Start Free

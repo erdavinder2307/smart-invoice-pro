@@ -79,6 +79,7 @@ import RouteSeoManager from './seo/RouteSeoManager';
 import Privacy from './pages/Privacy';
 import Refund from './pages/Refund';
 import Support from './pages/Support';
+import Cookies from './pages/Cookies';
 import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -300,7 +301,7 @@ const AppRoutes = () => {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/refund" element={<Refund />} />
-          <Route path="/cookies" element={<ComingSoon />} />
+          <Route path="/cookies" element={<Cookies />} />
           <Route path="/pricing" element={<Pricing />} />
 
           {/* Authentication Pages */}

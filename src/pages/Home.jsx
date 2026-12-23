@@ -242,7 +242,7 @@ const Home = () => {
               variant="contained"
               size="large"
               endIcon={<ArrowForward />}
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/signup')}
               sx={{
                 px: 6,
                 py: 1.75,

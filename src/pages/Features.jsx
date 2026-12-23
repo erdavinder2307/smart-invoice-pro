@@ -330,7 +330,7 @@ const Features = () => {
         badgeLabel="Workflow Driven Financial Infrastructure"
         title="Manage Financial Operations From One Unified Workflow System"
         description="Solidev Books connects quote-to-cash operations, automation logic, reconciliation, and reporting into one execution layer — control, speed, and full visibility from one platform."
-        primaryAction={{ label: 'Start Operating in One System', onClick: () => navigate('/login') }}
+        primaryAction={{ label: 'Start Operating in One System', onClick: () => navigate('/signup') }}
         secondaryAction={{ label: 'Talk to Platform Team', onClick: () => navigate('/contact') }}
         tags={['Quote to Cash', 'Auto-reconciliation', 'Role-based approvals']}
         rightContent={(
@@ -817,7 +817,7 @@ const Features = () => {
                 whileTap={{ scale: 0.98 }}
                 variant="contained"
                 endIcon={<ArrowForward />}
-                onClick={() => navigate('/login')}
+                onClick={() => navigate('/signup')}
                 sx={{
                   borderRadius: '12px',
                   px: 4,

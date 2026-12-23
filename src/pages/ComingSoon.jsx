@@ -23,7 +23,6 @@ const ComingSoon = () => {
             '/support': 'Support',
             '/privacy': 'Privacy Policy',
             '/terms': 'Terms of Service',
-            '/cookies': 'Cookie Policy',
             '/pricing': 'Pricing'
         };
 

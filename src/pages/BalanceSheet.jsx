@@ -108,7 +108,8 @@ const BalanceSheet = () => {
   };
   const assetChartData = lines.assets
     .filter(({ amount }) => amount > 0)
-    .map(({ label, amount }) => ({ name: label, value: amount, color: assetColors[label] || '#4CAF50' }));
+    // "Cash" alone: a slice has no room for "(from recorded payments)" on a phone
+    .map(({ label, amount }) => ({ name: label.replace(/ \(.*/, ''), value: amount, color: assetColors[label] || '#4CAF50' }));
 
   const isBalanced = Boolean(reportData?.balance_check?.balanced);
 

@@ -12,7 +12,8 @@ jest.mock('axios');
 jest.mock('../../components/Layout/MainLayout', () => ({ __esModule: true, default: ({ children }) => <div>{children}</div> }));
 jest.mock('recharts', () => {
   const Nothing = () => null;
-  return { ResponsiveContainer: Nothing, PieChart: Nothing, Pie: Nothing, Cell: Nothing, Tooltip: Nothing, Legend: Nothing };
+  const Show = ({ children }) => <div>{children}</div>;
+  return { ResponsiveContainer: Show, PieChart: Show, Pie: ({ data }) => <p>{data.map((d) => `${d.name} ${d.value}`).join(', ')}</p>, Cell: Nothing, Tooltip: Nothing, Legend: Nothing };
 });
 jest.mock('jspdf', () => ({
   __esModule: true,
@@ -76,6 +77,11 @@ it('shows GST to claim back under the assets', async () => {
   await show(toClaim);
   expect(row('GST to Claim Back')).toHaveTextContent('162.00');
   expect(row('GST Owed')).toHaveTextContent('0.00');
+});
+
+it('the chart has the assets above zero, under short names', async () => {
+  await show(toClaim);
+  expect(screen.getByText('Cash 118, GST to Claim Back 162')).toBeInTheDocument();
 });
 
 it('looks as before until the API sends the GST lines', async () => {

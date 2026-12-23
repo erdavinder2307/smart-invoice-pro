@@ -62,9 +62,14 @@ const Support = () => {
       answer: (
         <>
           <Typography paragraph>
-            In the app: Profile → Delete My Account. This permanently deletes your account and your
-            organisation's records and cannot be undone.
+            In the app: Profile → Delete My Account. This permanently deletes your account and cannot be undone.
           </Typography>
+          <Typography paragraph>
+            If you own the organisation, its records and files and the logins of the people in it are deleted too.
+            Someone who also works in another organisation keeps their login and access there. If you are not the
+            owner, only your own account is deleted.
+          </Typography>
+          <Typography paragraph>An activity log is kept for security.</Typography>
           <Typography paragraph>You can also email us to ask for deletion.</Typography>
         </>
       )

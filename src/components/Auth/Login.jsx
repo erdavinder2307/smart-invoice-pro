@@ -546,7 +546,7 @@ const LoginPage = () => {
                               component="button"
                               type="button"
                               variant="body2"
-                              onClick={() => console.log('Forgot password clicked')}
+                              onClick={() => navigate('/forgot-password')}
                               sx={{ textDecoration: 'none' }}
                             >
                               Forgot Password?

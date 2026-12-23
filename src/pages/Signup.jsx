@@ -95,6 +95,7 @@ const SignupPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    analyticsService.trackSignUpStarted();
     setError('');
 
     // Validation

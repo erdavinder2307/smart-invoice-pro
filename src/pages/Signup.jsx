@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link as RouterLink } from 'react-router-dom';
 import {
   Box,
+  Chip,
   Card,
   CardContent,
   TextField,
@@ -33,11 +34,15 @@ import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import { LEGAL_LAST_UPDATED } from '../components/Layout/LegalPage';
 import SeoHead from '../seo/SeoHead';
+import { findPlan } from '../config/plans';
 import { useAuth } from '../context/AuthContext';
 import analyticsService from '../services/analyticsService';
 
 const SignupPage = () => {
   const { register } = useAuth();
+  const [searchParams] = useSearchParams();
+  // Shown only: the register API has no plan field.
+  const trialPlan = findPlan(searchParams.get('plan'));
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -358,6 +363,9 @@ const SignupPage = () => {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                       Start managing your invoices and financial operations today
                     </Typography>
+                    {trialPlan && (
+                      <Chip color="primary" variant="outlined" label={`Free trial: ${trialPlan.name}`} />
+                    )}
                   </Box>
                 </motion.div>
 

@@ -22,4 +22,9 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/support');
     expect(screen.getByRole('link', { name: 'Contact Support' })).toHaveAttribute('href', '/support');
   });
+
+  it('has no link to the docs site, which does not exist yet', () => {
+    render(<Footer />);
+    expect(screen.queryByRole('link', { name: 'Documentation' })).not.toBeInTheDocument();
+  });
 });

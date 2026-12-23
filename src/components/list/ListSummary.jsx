@@ -11,7 +11,7 @@ const ListSummary = ({ items = [] }) => {
       {items.map((item) => (
         <Chip
           key={item.label}
-          label={`${item.label}: ${item.value}`}
+          label={item.value == null ? item.label : `${item.label}: ${item.value}`}
           color={item.color || "default"}
           variant={item.variant || (item.active ? "filled" : "outlined")}
           onClick={item.onClick}

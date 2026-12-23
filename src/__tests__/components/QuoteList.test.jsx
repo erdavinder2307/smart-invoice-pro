@@ -113,6 +113,19 @@ describe("QuoteList", () => {
     jest.useRealTimers();
   });
 
+  it("shows no number on Archived when the server sends no archived count", async () => {
+    renderQuoteList();
+    expect(await screen.findByText("Draft: 1")).toBeInTheDocument();
+    expect(screen.getByText("Archived")).toBeInTheDocument();
+    expect(screen.queryByText(/Archived:/)).not.toBeInTheDocument();
+  });
+
+  it.each([0, 3])("shows the archived count when the server sends it (%s)", async (count) => {
+    quoteService.getQuotesList.mockResolvedValue({ ...sampleResponse, summary: { Draft: 1, Archived: count } });
+    renderQuoteList();
+    expect(await screen.findByText(`Archived: ${count}`)).toBeInTheDocument();
+  });
+
   it("triggers status-filtered fetch when summary chip is clicked", async () => {
     renderQuoteList();
 

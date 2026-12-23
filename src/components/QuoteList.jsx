@@ -547,7 +547,8 @@ const QuoteList = () => {
             { label: "Declined",  value: summary.Declined  || 0, color: "error",   filterValue: "Declined" },
             { label: "Expired",   value: summary.Expired   || 0, color: "warning", filterValue: "Expired" },
             { label: "Converted", value: summary.Converted || 0, color: "info",    filterValue: "Converted" },
-            { label: "Archived",  value: summary.Archived  || 0, filterValue: "Archived" },
+            // The active list is sent without an archived count, so there may be no number to show.
+            { label: "Archived",  value: summary.Archived, filterValue: "Archived" },
           ],
         })}
       />

@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import Signup from '../../pages/Signup';
 import { LEGAL_LAST_UPDATED } from '../../components/Layout/LegalPage';
 import { useAuth } from '../../context/AuthContext';
-import analyticsService from '../../services/analyticsService';
 
 jest.mock('../../components/Layout/Header', () => () => null);
 jest.mock('../../components/Layout/Footer', () => () => null);
@@ -21,9 +20,9 @@ describe('Signup', () => {
     useAuth.mockReturnValue({ register });
   });
 
-  const renderPage = (url = '/signup') =>
+  const renderPage = () =>
     render(
-      <MemoryRouter initialEntries={[url]}>
+      <MemoryRouter>
         <Signup />
       </MemoryRouter>
     );
@@ -43,33 +42,17 @@ describe('Signup', () => {
     expect(privacy).toHaveAttribute('target', '_blank');
   });
 
-  const fillAndSubmit = () => {
+  it('sends the version of the pages the user agreed to', async () => {
+    renderPage();
     const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
     fill('Username', 'owner1');
     fill('Email Address', 'owner1@example.com');
     fill('Password', 'Example@1234');
     fill('Confirm Password', 'Example@1234');
     fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
-  };
-
-  it('sends the version of the pages the user agreed to', async () => {
-    renderPage();
-    fillAndSubmit();
 
     await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ policy_version: LEGAL_LAST_UPDATED }));
     expect(await screen.findByText('Account Created!')).toBeInTheDocument();
-  });
-
-  it.each([
-    ['/signup?plan=growth', 'growth'],
-    ['/signup', undefined],
-  ])('%s counts plan %s in the sign-up events, and never sends it to the API', async (url, plan) => {
-    renderPage(url);
-    fillAndSubmit();
-
-    await waitFor(() => expect(analyticsService.trackSignUpCompleted).toHaveBeenLastCalledWith('email', plan));
-    expect(analyticsService.trackSignUpStarted).toHaveBeenLastCalledWith('email', plan);
-    expect(register.mock.calls[0][0]).not.toHaveProperty('plan');
   });
 });

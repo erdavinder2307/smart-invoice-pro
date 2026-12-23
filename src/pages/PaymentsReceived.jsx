@@ -187,7 +187,7 @@ const PaymentsReceived = () => {
 
             <Grid container spacing={3} sx={{ mb: 3 }}>
               {/* Daily trend */}
-              <Grid item xs={12} md={8}>
+              <Grid size={{ xs: 12, lg: 8 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>Daily Trend</Typography>
                   <Divider sx={{ mb: 2 }} />
@@ -196,7 +196,7 @@ const PaymentsReceived = () => {
                       <LineChart data={reportData.daily_trend}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis />
+                        <YAxis width="auto" />
                         <RechartsTooltip formatter={(v) => fmt(v)} />
                         <Line type="monotone" dataKey="total" stroke="#4CAF50" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
@@ -208,7 +208,7 @@ const PaymentsReceived = () => {
               </Grid>
 
               {/* by payment mode */}
-              <Grid item xs={12} md={4}>
+              <Grid size={{ xs: 12, lg: 4 }}>
                 <Paper sx={{ p: 3 }}>
                   <Typography variant="h6" gutterBottom>By Payment Mode</Typography>
                   <Divider sx={{ mb: 2 }} />

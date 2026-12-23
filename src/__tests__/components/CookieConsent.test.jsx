@@ -48,6 +48,24 @@ describe('CookieConsent', () => {
     expect(screen.getByRole('region', { name: 'Cookie notice' })).toBeInTheDocument();
   });
 
+  it('moves to the notice each time Cookie settings is used', () => {
+    localStorage.setItem(CONSENT_KEY, 'denied');
+    renderNotice();
+    act(() => clearConsent());
+    const notice = screen.getByRole('region', { name: 'Cookie notice' });
+    expect(notice).toHaveFocus();
+    notice.blur();
+    act(() => clearConsent());
+    expect(notice).toHaveFocus();
+  });
+
+  it('stays in the page flow and does not take focus on a first visit', () => {
+    renderNotice();
+    const notice = screen.getByRole('region', { name: 'Cookie notice' });
+    expect(getComputedStyle(notice).position).not.toBe('fixed');
+    expect(notice).not.toHaveFocus();
+  });
+
   it('shows nothing when no measurement id is configured', () => {
     delete process.env.REACT_APP_FIREBASE_MEASUREMENT_ID;
     renderNotice();

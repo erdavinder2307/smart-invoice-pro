@@ -217,7 +217,7 @@ const LifecycleArchiveDialog = ({
             {/* Partial result feedback */}
             {partialResult && (
               <Alert severity="warning" sx={{ mb: 2 }}>
-                {partialResult.successCount} succeeded, {partialResult.failedCount} failed.
+                {partialResult.message || `${partialResult.successCount} succeeded, ${partialResult.failedCount} failed.`}{" "}
                 Failed records were skipped and remain unchanged.
               </Alert>
             )}
@@ -276,8 +276,8 @@ const LifecycleArchiveDialog = ({
                   {displayCount !== 1 ? "s" : ""}.
                 </Alert>
                 <Typography sx={{ color: "text.secondary", lineHeight: 1.6 }}>
-                  Unlinked records will be permanently deleted. Records with dependencies or accounting protection will be archived.
-                  The result summary will show deleted vs archived counts.
+                  Records without links are permanently deleted, but only if your role may delete them.
+                  All other records are archived, and you can restore them.
                 </Typography>
               </>
             )}

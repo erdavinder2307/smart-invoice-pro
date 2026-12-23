@@ -67,7 +67,7 @@ import {
   getQuotesList,
   sendQuoteEmail,
 } from "../services/quoteService";
-import { bulkArchiveEntities } from "../services/bulkArchiveService";
+import { bulkArchiveEntities, bulkArchiveErrorText, bulkArchiveProblem } from "../services/bulkArchiveService";
 import { saveSearchHistory } from "../services/searchService";
 import { invalidateSearchHistoryCache } from "./list/ListHeader";
 
@@ -230,13 +230,9 @@ const QuoteList = () => {
     onSuccess: (result) => {
       setSelectedIds([]);
       queryClient.invalidateQueries({ queryKey: ["quotes-list"] });
-      if (Number(result?.failedCount || 0) > 0) {
-        setUiError(`${result.successCount || 0} quotes archived. ${result.failedCount || 0} could not be archived.`);
-      } else {
-        setUiError("");
-      }
+      setUiError(bulkArchiveProblem(result));
     },
-    onError: () => setUiError("Failed to archive selected quotes."),
+    onError: (error) => setUiError(bulkArchiveErrorText(error, "Failed to archive selected quotes.")),
   });
 
   useEffect(() => {

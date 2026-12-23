@@ -73,7 +73,7 @@ import {
   sendInvoiceEmail,
   voidInvoice,
 } from "../services/invoiceService";
-import { bulkArchiveEntities } from "../services/bulkArchiveService";
+import { bulkArchiveEntities, bulkArchiveErrorText, bulkArchiveProblem } from "../services/bulkArchiveService";
 import { saveSearchHistory } from "../services/searchService";
 import { invalidateSearchHistoryCache } from "./list/ListHeader";
 
@@ -242,15 +242,9 @@ const InvoiceList = () => {
     onSuccess: (result) => {
       setSelectedIds([]);
       queryClient.invalidateQueries({ queryKey: ["invoices-list"] });
-      if (Number(result?.failedCount || 0) > 0) {
-        setUiError(
-          `${result.successCount || 0} invoices archived. ${result.failedCount || 0} could not be archived.`
-        );
-      } else {
-        setUiError("");
-      }
+      setUiError(bulkArchiveProblem(result));
     },
-    onError: () => setUiError("Failed to archive selected invoices."),
+    onError: (error) => setUiError(bulkArchiveErrorText(error, "Failed to archive selected invoices.")),
   });
 
   const paymentMutation = useMutation({

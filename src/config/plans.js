@@ -37,6 +37,8 @@ export const PLANS = [
   },
 ];
 
+export const findPlan = (code) => PLANS.find((plan) => plan.code === (code || '').trim().toLowerCase());
+
 export const priceWithGst = (amount) => Math.round(amount * (1 + GST_RATE));
 
 export const formatInr = (amount) => `₹${amount.toLocaleString('en-IN')}`;

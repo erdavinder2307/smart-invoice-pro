@@ -41,7 +41,7 @@ import analyticsService from '../services/analyticsService';
 const SignupPage = () => {
   const { register } = useAuth();
   const [searchParams] = useSearchParams();
-  // Shown only: the register API has no plan field.
+  // Shown and counted in the sign-up events only: the register API has no plan field.
   const trialPlan = findPlan(searchParams.get('plan'));
   const [formData, setFormData] = useState({
     username: '',
@@ -95,7 +95,7 @@ const SignupPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    analyticsService.trackSignUpStarted();
+    analyticsService.trackSignUpStarted('email', trialPlan?.code);
     setError('');
 
     // Validation
@@ -133,8 +133,7 @@ const SignupPage = () => {
         password: formData.password,
         policy_version: LEGAL_LAST_UPDATED
       });
-      // Track signup event
-      analyticsService.trackSignup(formData.username);
+      analyticsService.trackSignUpCompleted('email', trialPlan?.code);
       setSuccess(true);
       setTimeout(() => {
         navigate('/login');

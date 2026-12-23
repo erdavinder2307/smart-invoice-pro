@@ -240,6 +240,12 @@ describe('LoginPage', () => {
     });
   });
 
+  it('opens the password reset page from "Forgot Password?"', () => {
+    renderWithProviders(<LoginPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Forgot Password?' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/forgot-password');
+  });
+
   it('toggles remember me checkbox', () => {
     renderWithProviders(<LoginPage />, { authValue: guestAuth });
 

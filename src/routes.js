@@ -83,6 +83,7 @@ import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
 import Signup from './pages/Signup';
 import PageTracker from './components/PageTracker';
+import PublicLayout from './components/Layout/PublicLayout';
 import MyProfile from './pages/MyProfile';
 import SecurityPage from './pages/SecurityPage';
 import Preferences from './pages/Preferences';
@@ -98,14 +99,16 @@ const AppRoutes = () => {
       <PageTracker />
       <RouteSeoManager />
       <Routes>
-        <Route path="/" element={<RootPage />} />
-        <Route path="/demo" element={<DemoLanding />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/features" element={<Features />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/theme-example" element={<ThemeExample />} />
-        <Route path="/login" element={<DemoAwareLogin />} />
-        <Route path="/signup" element={<DemoAwareSignup />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<RootPage />} />
+          <Route path="/demo" element={<DemoLanding />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/theme-example" element={<ThemeExample />} />
+          <Route path="/login" element={<DemoAwareLogin />} />
+          <Route path="/signup" element={<DemoAwareSignup />} />
+        </Route>
         <Route element={<AppLayout />}>
           {/* /forbidden — always accessible to authenticated users */}
           <Route path="/forbidden" element={<Forbidden />} />
@@ -282,30 +285,34 @@ const AppRoutes = () => {
           <Route path="/search" element={<SearchResultsPage />} />
           <Route path="/approvals" element={<PendingApprovals />} />
         </Route>
-        <Route path="/customer/login" element={<CustomerLogin />} />
-        <Route path="/customer/dashboard" element={<CustomerDashboard />} />
-        <Route path="/customer/invoices/:id" element={<CustomerInvoiceDetail />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/customer/login" element={<CustomerLogin />} />
+          <Route path="/customer/dashboard" element={<CustomerDashboard />} />
+          <Route path="/customer/invoices/:id" element={<CustomerInvoiceDetail />} />
 
-        {/* Public Invoice Portal — no auth required */}
-        <Route path="/portal/invoice/:token" element={<PortalInvoiceView />} />
+          {/* Public Invoice Portal — no auth required */}
+          <Route path="/portal/invoice/:token" element={<PortalInvoiceView />} />
 
-        {/* Coming Soon Pages */}
-        <Route path="/api-docs" element={<ComingSoon />} />
-        <Route path="/support" element={<Support />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/refund" element={<Refund />} />
-        <Route path="/cookies" element={<ComingSoon />} />
-        <Route path="/pricing" element={<Pricing />} />
+          {/* Coming Soon Pages */}
+          <Route path="/api-docs" element={<ComingSoon />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/refund" element={<Refund />} />
+          <Route path="/cookies" element={<ComingSoon />} />
+          <Route path="/pricing" element={<Pricing />} />
 
-        {/* Authentication Pages */}
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+          {/* Authentication Pages */}
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+        </Route>
 
         {/* Super Admin Module — fully isolated */}
         <Route path="/admin/*" element={<AdminRoutes />} />
 
         {/* Any other URL — "Page not found" instead of a blank page */}
-        <Route path="*" element={<NotFound />} />
+        <Route element={<PublicLayout />}>
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </Router>
   );

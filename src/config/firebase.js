@@ -1,11 +1,19 @@
 import { initializeApp } from 'firebase/app';
-import { getAnalytics, logEvent } from 'firebase/analytics';
+import {
+  initializeAnalytics,
+  isSupported as isAnalyticsSupported,
+  logEvent,
+  setAnalyticsCollectionEnabled,
+  setDefaultEventParameters,
+} from 'firebase/analytics';
 import { getMessaging, onMessage } from 'firebase/messaging';
+import { hasAnalyticsConsent, isAnalyticsConfigured, onConsentChange } from '../services/analyticsConsent';
+import { hasSecretInUrl, safePageParams } from '../services/analyticsUrl';
 
 /**
  * Firebase Configuration
  * Get these values from Firebase Console: Project Settings > General
- * 
+ *
  * Steps to configure:
  * 1. Go to https://console.firebase.google.com
  * 2. Select project "solidevbooks"
@@ -26,22 +34,21 @@ const firebaseConfig = {
 
 // Initialize Firebase
 let app;
+// Analytics is NOT started at load: it sets Google Analytics cookies, so it is
+// created lazily by getAnalyticsInstance() only after the visitor accepts it
+// in the cookie notice (see services/analyticsConsent.js).
 let analytics;
+let analyticsPromise;
 let messaging;
 
 try {
   app = initializeApp(firebaseConfig);
-  
-  // Initialize Analytics only if measurement ID is provided
-  if (process.env.REACT_APP_FIREBASE_MEASUREMENT_ID) {
-    analytics = getAnalytics(app);
-  }
-  
+
   // Initialize Cloud Messaging for push notifications
   if ('serviceWorker' in navigator) {
     try {
       messaging = getMessaging(app);
-      
+
       // Handle foreground messages
       onMessage(messaging, (payload) => {
         console.log('Foreground message received: ', payload);
@@ -55,5 +62,52 @@ try {
   console.error('Firebase initialization error:', error);
 }
 
-export { app, analytics, messaging };
+/**
+ * Call after every page change. Google also records some events by itself
+ * (scrolls, time on page), so collection is off on pages with a secret link
+ * and those events get the cleaned address everywhere else.
+ */
+const updateAnalyticsForPage = () => {
+  if (!analytics) return;
+  try {
+    setAnalyticsCollectionEnabled(analytics, hasAnalyticsConsent() && !hasSecretInUrl(window.location));
+    setDefaultEventParameters(safePageParams());
+  } catch (error) {
+    console.warn('Analytics update failed:', error?.message);
+  }
+};
+
+/**
+ * Returns a Promise of the Analytics instance, or null when analytics is not
+ * configured, not consented to, or not supported by the browser.
+ */
+const getAnalyticsInstance = () => {
+  if (!app || !isAnalyticsConfigured() || !hasAnalyticsConsent()) {
+    return Promise.resolve(null);
+  }
+  if (analytics) return Promise.resolve(analytics);
+  if (!analyticsPromise) {
+    analyticsPromise = isAnalyticsSupported()
+      .then((supported) => {
+        if (!supported) return null;
+        // usePageTracking sends page_view itself, so the automatic one is off.
+        setDefaultEventParameters(safePageParams());
+        analytics = initializeAnalytics(app, { config: { send_page_view: false } });
+        updateAnalyticsForPage();
+        return analytics;
+      })
+      .catch((error) => {
+        console.warn('Analytics initialization skipped:', error?.message);
+        analyticsPromise = undefined;
+        return null;
+      });
+  }
+  return analyticsPromise;
+};
+
+// If the visitor changes their choice later, turn collection off (or back on)
+// for an instance that already exists.
+onConsentChange(() => updateAnalyticsForPage());
+
+export { app, analytics, messaging, getAnalyticsInstance, updateAnalyticsForPage };
 export { logEvent };

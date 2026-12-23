@@ -4,6 +4,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import LegalPage from '../components/Layout/LegalPage';
 import { LEGAL_ENTITY } from '../config/legalEntity';
 import { SUPPORT_EMAIL } from './Support';
+import { clearConsent } from '../services/analyticsConsent';
 
 export const GRIEVANCE_OFFICER = {
   name: 'Davinder Pal',
@@ -13,7 +14,7 @@ export const GRIEVANCE_OFFICER = {
 export const PROCESSORS = [
   { name: 'Microsoft Azure', purpose: 'hosting, database and file storage in the Central India region, and sending emails (Azure Communication Services)' },
   { name: 'Razorpay', purpose: 'collecting subscription payments; card, UPI and bank details are entered with Razorpay and never stored by us' },
-  { name: 'Google Firebase', purpose: 'usage analytics and push notifications' },
+  { name: 'Google Firebase', purpose: 'push notifications, and Google Analytics to count visits and feature use, only if you accept it in the cookie notice' },
   { name: 'Anthropic', purpose: 'reading bank statements you upload and suggesting reconciliation matches (only the content you send to that feature)' },
 ];
 
@@ -82,7 +83,9 @@ const Privacy = () => {
     {
       title: '8. Cookies and similar storage',
       paragraphs: [
-        'We use storage in your browser that is needed to keep you signed in, and analytics (Google Firebase) to count visits and feature use. You can block or delete cookies in your browser settings; the app may then not keep you signed in.',
+        'We always use storage in your browser that is needed to keep you signed in.',
+        'We use Google Analytics (through Google Firebase) only if you accept it in the cookie notice. It counts visits and which features are used: page views, sign-up started and completed, and demo opened. We do not send your name or email in these events.',
+        <>You can change your choice at any time in{' '}<Link component="button" type="button" onClick={clearConsent} sx={{ verticalAlign: 'baseline', fontSize: 'inherit' }}>Cookie settings</Link>. You can also block or delete cookies in your browser settings; the app may then not keep you signed in.</>,
       ],
     },
     {

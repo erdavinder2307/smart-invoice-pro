@@ -4,6 +4,7 @@ import axios from 'axios';
 import { createApiUrl } from '../config/api';
 import { useAuth } from '../context/AuthContext';
 import { armTourStartPending } from '../context/TourContext';
+import analyticsService from '../services/analyticsService';
 import {
   isDemoHost,
   openInteractiveWorkspace,
@@ -26,6 +27,7 @@ const DemoLanding = () => {
   const handleStart = useCallback(async (role) => {
     setError('');
     setLoadingRole(role);
+    analyticsService.trackDemoOpened(role);
     try {
       await demoLogin({ role });
       const params = new URLSearchParams(window.location.search);

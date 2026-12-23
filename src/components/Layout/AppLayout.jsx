@@ -3,6 +3,7 @@ import { Outlet, Navigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Sidebar from "../Sidebar";
+import CookieConsent from '../CookieConsent';
 import DemoBanner from "../DemoBanner";
 import EmailVerificationBanner from "../EmailVerificationBanner";
 import FirstRunWizard from "../FirstRunWizard";
@@ -40,6 +41,7 @@ const AppLayout = () => {
       <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "grey.50" }}>
         <Sidebar />
         <Box sx={{ flex: 1, width: 0, minWidth: 0, overflowX: "hidden", display: "flex", flexDirection: "column" }}>
+          <CookieConsent />
           <DemoBanner />
           <EmailVerificationBanner />
           <Box sx={{ flex: 1, overflowX: "hidden", display: "flex", flexDirection: "column" }}>

@@ -1,4 +1,5 @@
 import { ACTION_LABELS } from "./activityConstants";
+import { parseApiTime } from "../../utils/apiTime";
 
 export function computeDiff(before, after) {
   const allKeys = new Set([
@@ -19,7 +20,7 @@ export function computeDiff(before, after) {
 
 export function formatActivityDate(value) {
   if (!value) return "—";
-  return new Date(value).toLocaleString();
+  return parseApiTime(value).toLocaleString();
 }
 
 export function getActorLabel(log) {
@@ -47,7 +48,7 @@ export function groupLogsByDate(logs) {
   const groups = new Map();
   (logs || []).forEach((log) => {
     const raw = log.created_at || log.timestamp;
-    const key = raw ? new Date(raw).toLocaleDateString() : "Unknown date";
+    const key = raw ? parseApiTime(raw).toLocaleDateString() : "Unknown date";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(log);
   });

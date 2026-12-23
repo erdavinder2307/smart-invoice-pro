@@ -227,7 +227,7 @@ const APAgingReport = () => {
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis />
+                  <YAxis width="auto" />
                   <RechartsTooltip />
                   <Bar dataKey="value">
                     {chartData.map((entry, index) => (

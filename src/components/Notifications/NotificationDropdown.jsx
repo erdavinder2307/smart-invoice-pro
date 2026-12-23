@@ -21,6 +21,7 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 import { useNotifications } from '../../context/NotificationContext';
 import { usePermission } from '../../context/PermissionContext';
 import { safeClick } from '../../utils/safeClick';
+import { parseApiTime } from '../../utils/apiTime';
 
 const NOTIFICATION_PERMISSIONS = {
   invoice_created:             { module: 'invoices', action: 'view' },
@@ -44,7 +45,7 @@ const TYPE_ICON = {
 
 function relativeTime(iso) {
   if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
+  const diff = Date.now() - parseApiTime(iso).getTime();
   const mins = Math.floor(diff / 60_000);
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins}m ago`;

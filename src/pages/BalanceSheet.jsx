@@ -5,6 +5,7 @@ import axios from 'axios';
 import { createApiUrl } from '../config/api';
 import { formatDateOnly } from '../utils/dateRangeFilters';
 import { formatCurrency } from '../utils/intlFormatters';
+import { balanceSheetLines } from '../utils/balanceSheetLines';
 import { exportBalanceSheetPDF, exportBalanceSheetExcel } from '../utils/reportExport';
 import {
   Box,
@@ -99,16 +100,17 @@ const BalanceSheet = () => {
     setExportAnchor(null);
   };
 
-  // Prepare data for asset composition pie chart
-  const assetChartData = reportData ? [
-    { name: 'Cash', value: reportData.assets.current_assets?.cash, color: '#4CAF50' },
-    { name: 'Accounts Receivable', value: reportData.assets.current_assets?.accounts_receivable, color: '#2196F3' },
-    { name: 'Inventory', value: reportData.assets.current_assets?.inventory, color: '#FF9800' }
-  ].filter(item => item.value > 0) : [];
+  const lines = reportData ? balanceSheetLines(reportData) : { assets: [], liabilities: [], note: '' };
 
-  const isBalanced = reportData ? 
-    Math.abs(reportData.assets.total - (reportData.liabilities.total + reportData.equity.total)) < 0.01 
-    : false;
+  // Prepare data for asset composition pie chart
+  const assetColors = {
+    'Accounts Receivable': '#2196F3', Inventory: '#FF9800', 'GST to Claim Back': '#9C27B0'
+  };
+  const assetChartData = lines.assets
+    .filter(({ amount }) => amount > 0)
+    .map(({ label, amount }) => ({ name: label, value: amount, color: assetColors[label] || '#4CAF50' }));
+
+  const isBalanced = Boolean(reportData?.balance_check?.balanced);
 
   return (
     <MainLayout>
@@ -214,6 +216,12 @@ const BalanceSheet = () => {
               </CardContent>
             </Card>
 
+            {lines.note && (
+              <Alert severity="info" sx={{ mb: 3 }}>
+                {lines.note}
+              </Alert>
+            )}
+
             {/* Summary Cards */}
             <Grid container spacing={3} sx={{ mb: 3 }}>
               <Grid item xs={12} md={4}>
@@ -302,24 +310,12 @@ const BalanceSheet = () => {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        <TableRow>
-                          <TableCell sx={{ pl: 4 }}>Cash</TableCell>
-                          <TableCell align="right">
-                            {formatCurrency(reportData.assets.current_assets?.cash)}
-                          </TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell sx={{ pl: 4 }}>Accounts Receivable</TableCell>
-                          <TableCell align="right">
-                            {formatCurrency(reportData.assets.current_assets?.accounts_receivable)}
-                          </TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell sx={{ pl: 4 }}>Inventory</TableCell>
-                          <TableCell align="right">
-                            {formatCurrency(reportData.assets.current_assets?.inventory)}
-                          </TableCell>
-                        </TableRow>
+                        {lines.assets.map(({ label, amount }) => (
+                          <TableRow key={label}>
+                            <TableCell sx={{ pl: 4 }}>{label}</TableCell>
+                            <TableCell align="right">{formatCurrency(amount)}</TableCell>
+                          </TableRow>
+                        ))}
                         <TableRow sx={{ bgcolor: 'primary.50' }}>
                           <TableCell sx={{ fontWeight: 'bold' }}>Total Assets</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>
@@ -348,12 +344,12 @@ const BalanceSheet = () => {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        <TableRow>
-                          <TableCell sx={{ pl: 4 }}>Accounts Payable</TableCell>
-                          <TableCell align="right">
-                            {formatCurrency(reportData.liabilities.current_liabilities?.accounts_payable)}
-                          </TableCell>
-                        </TableRow>
+                        {lines.liabilities.map(({ label, amount }) => (
+                          <TableRow key={label}>
+                            <TableCell sx={{ pl: 4 }}>{label}</TableCell>
+                            <TableCell align="right">{formatCurrency(amount)}</TableCell>
+                          </TableRow>
+                        ))}
                         <TableRow sx={{ bgcolor: 'warning.50' }}>
                           <TableCell sx={{ fontWeight: 'bold' }}>Total Liabilities</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 'bold' }}>

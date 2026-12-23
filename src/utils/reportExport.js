@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { balanceSheetLines } from './balanceSheetLines';
 
 // ─── Shared PDF setup ────────────────────────────────────────────────────────
 const createPdf = (title, subtitle) => {
@@ -313,20 +314,19 @@ export const exportAPAgingExcel = (data, asOfDate) => {
 // ─── Balance Sheet ───────────────────────────────────────────────────────────
 export const exportBalanceSheetPDF = (data, asOfDate) => {
   const doc = createPdf('Balance Sheet', `As of: ${asOfDate}`);
+  const { assets, liabilities, note } = balanceSheetLines(data);
 
   autoTable(doc, {
     startY: 30,
     head: [['ASSETS', 'Amount']],
     body: [
-      ['Cash', money(data.assets.current_assets.cash)],
-      ['Accounts Receivable', money(data.assets.current_assets.accounts_receivable)],
-      ['Inventory', money(data.assets.current_assets.inventory)],
+      ...assets.map(({ label, amount }) => [label, money(amount)]),
       ['Total Assets', money(data.assets.total)],
     ],
     headStyles: { fillColor: [33, 150, 243] },
     bodyStyles: {},
     didParseCell: (hookData) => {
-      if (hookData.row.index === 3) {
+      if (hookData.row.index === assets.length) {
         hookData.cell.styles.fontStyle = 'bold';
         hookData.cell.styles.fillColor = [227, 242, 253];
       }
@@ -337,12 +337,12 @@ export const exportBalanceSheetPDF = (data, asOfDate) => {
     startY: doc.lastAutoTable.finalY + 6,
     head: [['LIABILITIES', 'Amount']],
     body: [
-      ['Accounts Payable', money(data.liabilities.current_liabilities.accounts_payable)],
+      ...liabilities.map(({ label, amount }) => [label, money(amount)]),
       ['Total Liabilities', money(data.liabilities.total)],
     ],
     headStyles: { fillColor: [255, 152, 0] },
     didParseCell: (hookData) => {
-      if (hookData.row.index === 1) {
+      if (hookData.row.index === liabilities.length) {
         hookData.cell.styles.fontStyle = 'bold';
         hookData.cell.styles.fillColor = [255, 243, 224];
       }
@@ -365,11 +365,18 @@ export const exportBalanceSheetPDF = (data, asOfDate) => {
     },
   });
 
+  if (note) {
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text(doc.splitTextToSize(note, 182), 14, doc.lastAutoTable.finalY + 8);
+  }
+
   savePdf(doc, `balance-sheet-${asOfDate}.pdf`);
 };
 
 export const exportBalanceSheetExcel = (data, asOfDate) => {
   const wb = XLSX.utils.book_new();
+  const { assets, liabilities, note } = balanceSheetLines(data);
 
   const rows = [
     ['Balance Sheet'],
@@ -377,18 +384,17 @@ export const exportBalanceSheetExcel = (data, asOfDate) => {
     [`Generated: ${new Date().toLocaleString()}`],
     [],
     ['ASSETS', ''],
-    ['Cash', data.assets.current_assets.cash],
-    ['Accounts Receivable', data.assets.current_assets.accounts_receivable],
-    ['Inventory', data.assets.current_assets.inventory],
+    ...assets.map(({ label, amount }) => [label, amount]),
     ['Total Assets', data.assets.total],
     [],
     ['LIABILITIES', ''],
-    ['Accounts Payable', data.liabilities.current_liabilities.accounts_payable],
+    ...liabilities.map(({ label, amount }) => [label, amount]),
     ['Total Liabilities', data.liabilities.total],
     [],
     ['EQUITY', ''],
     ['Retained Earnings', data.equity.retained_earnings],
     ['Total Equity', data.equity.total],
+    ...(note ? [[], [note]] : []),
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(rows);

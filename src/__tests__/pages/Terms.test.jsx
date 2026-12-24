@@ -41,4 +41,13 @@ describe('Terms', () => {
     expect(screen.getByRole('link', { name: 'refund and cancellation policy' })).toHaveAttribute('href', '/refund');
     expect(screen.getAllByRole('link', { name: 'privacy policy' })[0]).toHaveAttribute('href', '/privacy');
   });
+
+  it('tells people what to export before they leave, and what we keep', () => {
+    renderPage();
+    expect(
+      screen.getByText(
+        'You can export your data at any time. If you delete your account in the app, deletion starts at once, so export what you need first. If your account is cancelled or closed in any other way, you have 30 days to export your data, and then we delete it from the live service. Backups are deleted when they expire. We keep an activity log for security, and records we must keep by law (for example the tax invoices we issued to you).'
+      )
+    ).toBeInTheDocument();
+  });
 });

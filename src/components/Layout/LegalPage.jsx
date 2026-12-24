@@ -4,7 +4,7 @@ import Header from './Header';
 import Footer from './Footer';
 import SeoHead from '../../seo/SeoHead';
 
-export const LEGAL_LAST_UPDATED = '11 October 2026';
+export const LEGAL_LAST_UPDATED = '24 December 2026';
 
 // Shared layout for /terms, /privacy and /refund. Each section is { title, paragraphs?, bullets?, after? };
 // paragraphs and bullets may hold strings or JSX (for links).

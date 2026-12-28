@@ -1,6 +1,6 @@
 import React from 'react';
 import axios from 'axios';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test-utils';
 import AddEditSalesOrder from '../../components/AddEditSalesOrder';
 
@@ -76,5 +76,34 @@ describe('AddEditSalesOrder layout', () => {
     ].forEach((testId) => {
       expect(screen.getByTestId(testId)).toHaveAttribute('data-layout', 'half');
     });
+  });
+
+  const saveOrder = async ({ tax, typedGst }) => {
+    axios.post.mockResolvedValue({ data: {} });
+    const { container } = renderWithProviders(<AddEditSalesOrder />);
+    await screen.findByDisplayValue('SO-01001');
+
+    fireEvent.change(screen.getByLabelText('Customer'), { target: { value: 'customer-1' } });
+    const [, rate, , taxField] = screen.getAllByRole('spinbutton');
+    fireEvent.change(rate, { target: { value: '1000' } });
+    fireEvent.change(taxField, { target: { value: String(tax) } });
+    if (typedGst) {
+      fireEvent.click(screen.getByRole('checkbox'));
+      ['cgst_amount', 'sgst_amount'].forEach((name) => {
+        fireEvent.change(container.querySelector(`[name="${name}"]`), { target: { value: String(typedGst) } });
+      });
+    }
+    fireEvent.submit(container.querySelector('form'));
+    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    const { subtotal, total_tax: totalTax, total_amount: total } = axios.post.mock.calls[0][1];
+    return { subtotal, totalTax, total };
+  };
+
+  it.each([
+    ['tax on the line', { tax: 18 }],
+    ['GST typed by hand', { tax: 0, typedGst: 90 }],
+    ['both, counted once', { tax: 18, typedGst: 90 }],
+  ])('saves the tax apart from the subtotal: %s', async (_, order) => {
+    expect(await saveOrder(order)).toEqual({ subtotal: 1000, totalTax: 180, total: 1180 });
   });
 });

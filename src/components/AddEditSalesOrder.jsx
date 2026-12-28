@@ -34,6 +34,7 @@ import FormInput from './common/FormInput';
 import useAutoFill from '../hooks/useAutoFill';
 import DevAutoFillButton from './common/DevAutoFillButton';
 import { generateSalesOrderMockData } from '../utils/mockDataGenerators';
+import { calculateInvoiceTotals, calculateItemAmounts } from '../utils/invoiceCalculations';
 
 const statusOptions = ["Draft", "Confirmed", "Closed", "Invoiced", "Cancelled"];
 
@@ -145,18 +146,15 @@ const AddEditSalesOrder = () => {
 
   // Calculate totals
   useEffect(() => {
-    let subtotal = 0;
-    form.items?.forEach(item => {
-      const itemTotal = (item.quantity * item.rate - item.discount) * (1 + item.tax / 100);
-      subtotal += itemTotal;
+    const { subtotal, totalTax: total_tax, total: total_amount } = calculateInvoiceTotals({
+      items: form.items || [],
+      isGstApplicable: isSalesTaxAllowed,
+      manualTax: Number(form.cgst_amount || 0) + Number(form.sgst_amount || 0) + Number(form.igst_amount || 0),
     });
-
-    const total_tax = Number(form.cgst_amount || 0) + Number(form.sgst_amount || 0) + Number(form.igst_amount || 0);
-    const total_amount = subtotal + total_tax;
 
     setForm(f => ({ ...f, subtotal, total_tax, total_amount }));
     // eslint-disable-next-line
-  }, [form.items, form.cgst_amount, form.sgst_amount, form.igst_amount]);
+  }, [form.items, form.cgst_amount, form.sgst_amount, form.igst_amount, isSalesTaxAllowed]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -494,7 +492,7 @@ const AddEditSalesOrder = () => {
                         </TableCell>
                         <TableCell align="right">
                           <Typography variant="body2" fontWeight={600}>
-                            ₹{((item.quantity * item.rate - item.discount) * (1 + item.tax / 100)).toFixed(2)}
+                            ₹{calculateItemAmounts(item, isSalesTaxAllowed).amount.toFixed(2)}
                           </Typography>
                         </TableCell>
                         <TableCell align="center">

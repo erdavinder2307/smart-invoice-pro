@@ -39,6 +39,8 @@ const SeoHead = ({
       {description && <meta property="og:description" content={description} />}
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImageUrl} />
+      {!image && <meta property="og:image:width" content="1200" />}
+      {!image && <meta property="og:image:height" content="630" />}
       <meta property="og:locale" content={SITE_CONFIG.defaultLocale} />
 
       <meta name="twitter:card" content="summary_large_image" />

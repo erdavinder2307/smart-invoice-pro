@@ -28,6 +28,7 @@ const renderPage = () =>
 describe('Pricing', () => {
   beforeEach(() => {
     mockNavigate.mockClear();
+    window.scrollTo = jest.fn();
     getBillingPlans.mockResolvedValue({ checkout_enabled: false });
   });
 
@@ -53,11 +54,14 @@ describe('Pricing', () => {
     expect(within(growth).getByText('Monthly billing only')).toBeInTheDocument();
   });
 
-  it('sends "Start free trial" to sign-up and hides Upgrade while checkout is off', async () => {
+  it('sends "Start free trial" to sign-up with the plan and hides Upgrade while checkout is off', async () => {
     renderPage();
     const starter = screen.getByTestId('plan-starter');
     await userEvent.click(within(starter).getByRole('button', { name: 'Start free trial' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/signup');
+    expect(mockNavigate).toHaveBeenCalledWith('/signup?plan=starter');
+    await userEvent.click(within(screen.getByTestId('plan-growth')).getByRole('button', { name: 'Start free trial' }));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/signup?plan=growth');
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0);
     expect(getBillingPlans).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Upgrade' })).not.toBeInTheDocument();
   });

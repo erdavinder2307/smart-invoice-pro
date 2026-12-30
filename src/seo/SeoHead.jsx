@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SITE_CONFIG, toAbsoluteUrl } from './siteConfig';
+import { registerPageSeo } from './pageSeoStore';
 
 const SeoHead = ({
   title,
@@ -10,9 +11,17 @@ const SeoHead = ({
   ogType = 'website',
   image,
   keywords,
-  jsonLd = []
+  jsonLd = [],
+  isFallback = false
 }) => {
-  const effectiveTitle = title ? `${title} | ${SITE_CONFIG.siteName}` : `${SITE_CONFIG.siteName} | ${SITE_CONFIG.brandTitle}`;
+  useLayoutEffect(() => {
+    document.head.querySelectorAll('[data-seo-default]').forEach((tag) => tag.remove());
+  }, []);
+  useLayoutEffect(() => (isFallback ? undefined : registerPageSeo()), [isFallback]);
+
+  const suffix = ` | ${SITE_CONFIG.siteName}`;
+  const pageTitle = title?.endsWith(suffix) ? title : `${title}${suffix}`;
+  const effectiveTitle = title ? pageTitle : `${SITE_CONFIG.siteName} | ${SITE_CONFIG.brandTitle}`;
   const canonicalUrl = toAbsoluteUrl(canonicalPath || '/');
   const ogImageUrl = toAbsoluteUrl(image || SITE_CONFIG.defaultOgImage);
 

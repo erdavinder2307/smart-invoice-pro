@@ -70,7 +70,8 @@ const AdminRoutes = () => {
         }
       />
       <Route path="" element={<Navigate to="login" replace />} />
-      <Route path="*" element={<Navigate to="login" replace />} />
+      {/* Absolute: a relative "login" would be added to the unknown address again and again. */}
+      <Route path="*" element={<Navigate to="/admin/login" replace />} />
     </Routes>
   );
 };

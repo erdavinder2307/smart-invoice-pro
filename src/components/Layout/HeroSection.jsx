@@ -17,6 +17,16 @@ const floatLoop = {
 
 const bars = [56, 74, 49, 88, 63, 96, 78];
 
+// Below 768px the floating cards sit under the mockup panel instead of on top of it,
+// so they never cover the "Concept" badge, the panel title or the caption.
+const stackBelowPanelOnMobile = {
+  '@media (max-width: 767.95px)': {
+    position: 'static',
+    width: 'auto',
+    mt: 1.5
+  }
+};
+
 const HeroSection = () => {
   const navigate = useNavigate();
 
@@ -152,15 +162,16 @@ const HeroSection = () => {
                 elevation={0}
                 sx={{
                   position: 'absolute',
-                  top: { xs: -12, md: -22 },
+                  top: -76,
                   right: { xs: -4, md: -28 },
                   zIndex: 3,
                   p: 1.6,
                   borderRadius: 2.5,
-                  width: { xs: 170, md: 210 },
+                  width: 240,
                   backgroundColor: 'rgba(10, 24, 61, 0.86)',
                   border: '1px solid rgba(146,188,255,0.32)',
-                  boxShadow: '0 16px 30px rgba(0, 0, 0, 0.3)'
+                  boxShadow: '0 16px 30px rgba(0, 0, 0, 0.3)',
+                  ...stackBelowPanelOnMobile
                 }}
               >
                 <Typography sx={{ fontSize: '0.75rem', color: 'rgba(216,230,255,0.86)', mb: 0.4 }}>
@@ -204,7 +215,8 @@ const HeroSection = () => {
                   width: { xs: 160, md: 220 },
                   backgroundColor: 'rgba(9, 20, 50, 0.88)',
                   border: '1px solid rgba(146,188,255,0.3)',
-                  boxShadow: '0 16px 28px rgba(0, 0, 0, 0.28)'
+                  boxShadow: '0 16px 28px rgba(0, 0, 0, 0.28)',
+                  ...stackBelowPanelOnMobile
                 }}
               >
                 <Typography sx={{ fontSize: '0.75rem', color: 'rgba(216,230,255,0.86)', mb: 0.5 }}>

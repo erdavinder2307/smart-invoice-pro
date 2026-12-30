@@ -95,7 +95,7 @@ const WhyChooseSection = () => {
           variants={sectionFade}
         >
           <Box sx={{ textAlign: 'center', mb: { xs: 4.2, md: 5.2 } }}>
-            <Typography sx={{ ...homeTokens.heading.section, color: '#0f172a', mb: 1.5 }}>
+            <Typography component="h2" sx={{ ...homeTokens.heading.section, color: '#0f172a', mb: 1.5 }}>
               Built for Modern Financial Workflows
             </Typography>
             <Typography sx={{ ...homeTokens.heading.bodyLead, maxWidth: 780, mx: 'auto' }}>

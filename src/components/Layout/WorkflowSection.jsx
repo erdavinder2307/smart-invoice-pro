@@ -70,6 +70,7 @@ const WorkflowSection = () => {
         >
           <Box sx={{ textAlign: 'center', mb: { xs: 4.5, md: 6 } }}>
             <Typography
+              component="h2"
               sx={{
                 ...homeTokens.heading.section,
                 color: '#0f172a',

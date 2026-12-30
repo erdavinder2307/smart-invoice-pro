@@ -81,6 +81,8 @@ import Refund from './pages/Refund';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
+import VerifyEmail from './pages/VerifyEmail';
+import AcceptInvite from './pages/AcceptInvite';
 import Signup from './pages/Signup';
 import PageTracker from './components/PageTracker';
 import PublicLayout from './components/Layout/PublicLayout';
@@ -304,6 +306,8 @@ const AppRoutes = () => {
 
           {/* Authentication Pages */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/accept-invite" element={<AcceptInvite />} />
         </Route>
 
         {/* Super Admin Module — fully isolated */}

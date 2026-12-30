@@ -42,7 +42,7 @@ describe('Signup', () => {
     expect(privacy).toHaveAttribute('target', '_blank');
   });
 
-  it('sends the version of the pages the user agreed to', async () => {
+  it('sends the email and the version of the pages the user agreed to', async () => {
     renderPage();
     const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
     fill('Username', 'owner1');
@@ -52,7 +52,12 @@ describe('Signup', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
 
     await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
-    expect(register).toHaveBeenCalledWith(expect.objectContaining({ policy_version: LEGAL_LAST_UPDATED }));
+    expect(register).toHaveBeenCalledWith({
+      username: 'owner1',
+      email: 'owner1@example.com',
+      password: 'Example@1234',
+      policy_version: LEGAL_LAST_UPDATED
+    });
     expect(await screen.findByText('Account Created!')).toBeInTheDocument();
   });
 });

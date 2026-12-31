@@ -24,6 +24,9 @@ describe('Support', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'How do I delete my account?' })).toBeInTheDocument();
     expect(screen.getByText(/Profile → Delete My Account/)).toBeInTheDocument();
+    expect(screen.getByText(/logins of the other people in it are deleted too/)).toBeInTheDocument();
+    expect(screen.getByText(/Your own login is always deleted/)).toBeInTheDocument();
+    expect(screen.getByText('An activity log is kept for security.')).toBeInTheDocument();
   });
 
   it('links to the password reset, sign-up and privacy pages', () => {

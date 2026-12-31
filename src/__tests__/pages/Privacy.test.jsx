@@ -46,4 +46,12 @@ describe('Privacy', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
     expect(localStorage.getItem('sb_analytics_consent')).toBeNull();
   });
+
+  it('says what is deleted with an account and what is kept', () => {
+    renderPage();
+    expect(screen.getByText(/logins of the other people in it are deleted too/)).toBeInTheDocument();
+    expect(screen.getByText(/Your own login is always deleted/)).toBeInTheDocument();
+    expect(screen.getByText(/keep an activity log for security, also after an account is deleted/)).toBeInTheDocument();
+    expect(screen.getByText(/closed in any other way, you have 30 days/)).toBeInTheDocument();
+  });
 });

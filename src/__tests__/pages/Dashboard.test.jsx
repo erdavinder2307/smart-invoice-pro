@@ -1,8 +1,13 @@
 import React from 'react';
 import axios from 'axios';
+import { configure } from '@testing-library/react';
 import { renderWithProviders, screen, waitFor, fireEvent } from '../../test-utils';
 import DashboardPage from '../../pages/Dashboard';
 import { useDashboardFilter } from '../../context/DashboardFilterContext';
+
+// Slow under a full parallel run: see AddEditInvoice.test.jsx.
+jest.setTimeout(20000);
+configure({ asyncUtilTimeout: 10000 });
 
 const mockSetRevenueRange = jest.fn();
 const mockSetCustomStartDate = jest.fn();

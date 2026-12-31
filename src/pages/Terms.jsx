@@ -66,7 +66,7 @@ const Terms = () => {
     {
       title: '8. Export and leaving',
       paragraphs: [
-        'You can export your data at any time. If your account is cancelled or closed, you have 30 days to export it. After that we delete your data from the live service, and from backups when they expire, except records we must keep by law (for example the tax invoices we issued to you).',
+        'You can export your data at any time. If you delete your account in the app, deletion starts at once, so export what you need first. If your account is cancelled or closed in any other way, you have 30 days to export your data, and then we delete it from the live service. Backups are deleted when they expire. We keep an activity log for security, and records we must keep by law (for example the tax invoices we issued to you).',
       ],
     },
     {

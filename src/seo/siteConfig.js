@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   brandTitle: 'Workflow-Driven Financial Operating System',
   defaultLocale: 'en_US',
   twitterHandle: '@solidevbooks',
-  defaultOgImage: '/logo512.png',
+  defaultOgImage: '/og-image.png',
   siteUrl: rawSiteUrl.replace(/\/$/, '')
 };
 

@@ -1,10 +1,15 @@
 import React from "react";
+import { configure } from "@testing-library/react";
 import { fireEvent, renderWithProviders, screen, waitFor, within } from "../../test-utils";
 import ProductList from "../../components/ProductList";
 import axios from "axios";
 import { getProducts } from "../../services/productService";
 import { archiveEntity, checkDependencies } from "../../services/archiveService";
 import { bulkArchiveEntities } from "../../services/bulkArchiveService";
+
+// Slow under a full parallel run: see AddEditInvoice.test.jsx.
+jest.setTimeout(20000);
+configure({ asyncUtilTimeout: 10000 });
 
 const mockNavigate = jest.fn();
 

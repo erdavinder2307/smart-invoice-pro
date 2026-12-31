@@ -29,8 +29,10 @@ describe('public site URLs use the www host', () => {
     expect(read('public/robots.txt')).toMatch(/^Sitemap: https:\/\/www\.solidevbooks\.com\/sitemap\.xml$/m);
   });
 
-  it('index.html canonical uses the www host', () => {
-    expect(read('public/index.html')).toContain(`<link rel="canonical" href="${WWW}" />`);
+  // index.html answers every address, so a canonical there would call every page
+  // the home page. SeoHead sets the canonical of each page.
+  it('index.html sets no canonical', () => {
+    expect(read('public/index.html')).not.toContain('rel="canonical"');
   });
 
   it('SEO site URL defaults to the www host', () => {

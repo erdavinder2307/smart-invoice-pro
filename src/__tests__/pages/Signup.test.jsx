@@ -9,7 +9,7 @@ jest.mock('../../components/Layout/Header', () => () => null);
 jest.mock('../../components/Layout/Footer', () => () => null);
 jest.mock('../../seo/SeoHead', () => () => null);
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
-jest.mock('../../services/analyticsService', () => ({ __esModule: true, default: { trackSignUpStarted: jest.fn(), trackSignup: jest.fn() } }));
+jest.mock('../../services/analyticsService', () => ({ __esModule: true, default: { trackSignUpStarted: jest.fn(), trackSignUpCompleted: jest.fn() } }));
 
 describe('Signup', () => {
   const register = jest.fn();

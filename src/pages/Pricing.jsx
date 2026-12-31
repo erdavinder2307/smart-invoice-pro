@@ -112,6 +112,12 @@ const Pricing = () => {
     };
   }, []);
 
+  const startTrial = (planCode) => {
+    navigate(`/signup?plan=${planCode}`);
+    // The router keeps the scroll position, which would hide the plan at the top of the form.
+    window.scrollTo(0, 0);
+  };
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <SeoHead
@@ -152,7 +158,7 @@ const Pricing = () => {
                   plan={plan}
                   period={period}
                   checkoutEnabled={checkoutEnabled}
-                  onStartTrial={() => navigate('/signup')}
+                  onStartTrial={() => startTrial(plan.code)}
                   onUpgrade={() => navigate('/settings/billing')}
                 />
               </Grid>
